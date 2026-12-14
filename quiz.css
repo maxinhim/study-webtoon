@@ -227,3 +227,16 @@
 .sq-bonus:active{transform:translateY(5px);box-shadow:0 3px 0 #7a3b00}
 @keyframes bonusbg{to{background-position:300% 0}}
 @keyframes bonusbeat{50%{scale:1.04}}
+
+/* 랭킹 */
+.rkbox{border:1px solid #eee;border-radius:12px;padding:6px 12px}
+.rk{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1f1f1;font-size:14px}
+.rk:last-child{border:0}
+.rk-no{width:22px;text-align:center;font-weight:900;color:#999}
+.rk.rk-top .rk-no{color:#e5002d;font-size:16px}
+.rk-nm{width:84px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rk-bar{flex:1;height:8px;border-radius:6px;background:#eee;overflow:hidden}
+.rk-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa8,#ff1f6b)}
+.rk em{font-style:normal;width:38px;text-align:right;font-weight:800;color:#ff1f6b;font-size:13px}
+.rk.me{background:#fff4f8;border-radius:8px;margin:0 -6px;padding-left:6px;padding-right:6px}
+.rk-empty{color:#999;font-size:13px;padding:14px 0;text-align:center}

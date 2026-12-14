@@ -79,21 +79,36 @@ function recordScore(key, score, label){
   return r;
 }
 
+// ---------- 해금 달성도 랭킹 ----------
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Rank = {
+  async load(){
+    const box = document.getElementById('rank10'); if(!box) return;
+    if(!Auth.sb){ box.innerHTML = '<p class="rk-empty">랭킹 준비 중</p>'; return; }
+    const { data, error } = await Auth.sb.rpc('leaderboard');
+    if(error){ console.warn('leaderboard', error.message); box.innerHTML = '<p class="rk-empty">랭킹 준비 중</p>'; return; }
+    const me = Auth.profile && Auth.profile.nickname, total = ALL_KEYS.length;
+    box.innerHTML = (data||[]).length ? data.map((r,i) => { const pct = Math.round(r.cleared/total*100);
+      return `<div class="rk ${i<3?'rk-top':''} ${r.nickname===me?'me':''}"><b class="rk-no">${i+1}</b><span class="rk-nm">${esc(r.nickname)}</span>
+        <div class="rk-bar"><i style="width:${pct}%"></i></div><em>${pct}%</em></div>`; }).join('') : '<p class="rk-empty">아직 순위가 없어요. 첫 번째 주인공이 되어 보세요!</p>';
+  }
+};
+
 // ---------- 로그인 (Supabase) ----------
 const Auth = {
-  sb: null, user: null, ready: false,
+  sb: null, user: null, ready: false, profile: null, noProfiles: false,
   async init(){
     const box = document.getElementById('authbox'); if(!box) return;
-    if(!window.SUPABASE_URL || !window.supabase){ box.innerHTML = '<small class="au-off">로그인 준비 중</small>'; Auth.ready = true; render(); return; }
+    if(!window.SUPABASE_URL || !window.supabase){ box.innerHTML = '<small class="au-off">로그인 준비 중</small>'; Auth.ready = true; render(); Rank.load(); return; }
     Auth.sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data } = await Auth.sb.auth.getSession(); Auth.user = data.session && data.session.user;
     Auth.sb.auth.onAuthStateChange((_e, s) => { const prev = Auth.user && Auth.user.id; Auth.user = s && s.user; Auth.ui();
-      if(prev !== (Auth.user && Auth.user.id)) Auth.user ? Auth.pull() : render(); });
-    Auth.ui(); Auth.ready = true; Auth.user ? Auth.pull() : render();
+      if(prev !== (Auth.user && Auth.user.id)){ Auth.profile = null; Auth.ui(); Auth.user ? Auth.pull() : render(); } });
+    Auth.ui(); Auth.ready = true; Rank.load(); Auth.user ? Auth.pull() : render();
   },
   ui(){
     const box = document.getElementById('authbox');
-    box.innerHTML = Auth.user ? `<span class="au-me">${Auth.user.email}</span><button class="au-btn" data-out>로그아웃</button>` : `<button class="au-btn" data-login>로그인 / 회원가입</button>`;
+    box.innerHTML = Auth.user ? `<button class="au-btn" data-nick title="닉네임 바꾸기">${esc(Auth.profile ? Auth.profile.nickname : '닉네임 정하기')}</button><button class="au-btn" data-out>로그아웃</button>` : `<button class="au-btn" data-login>로그인 / 회원가입</button>`;
   },
   async pull(){
     const { data, error } = await Auth.sb.from('scores').select('ep,score'); if(error) return console.warn(error);
@@ -105,8 +120,32 @@ const Auth = {
     const up = Object.entries(Score.data).filter(([k,v]) => !(data||[]).some(r=>r.ep===k && r.score>=v)).map(([ep,score])=>({user_id:Auth.user.id, ep, score}));
     if(up.length) await Auth.sb.from('scores').upsert(up);
     paintThumbs(); render();
+    await Auth.loadProfile(); if(Auth.user && !Auth.profile && !Auth.noProfiles) Auth.nickModal(true);
   },
-  push(ep, score){ if(Auth.sb && Auth.user) Auth.sb.from('scores').upsert({user_id:Auth.user.id, ep, score}).then(({error})=>error&&console.warn(error)); },
+  async loadProfile(){
+    const { data, error } = await Auth.sb.from('profiles').select('nickname').eq('user_id', Auth.user.id).maybeSingle();
+    if(error){ Auth.noProfiles = true; return console.warn('profiles', error.message); }   // 테이블이 아직 없으면 닉네임 기능만 건너뜀
+    Auth.noProfiles = false; Auth.profile = data; Auth.ui();
+  },
+  nickModal(force){
+    if(document.querySelector('.au-modal.nick')) return;
+    const m = document.createElement('div'); m.className = 'au-modal nick';
+    m.innerHTML = `<form class="au-form"><h3>닉네임 정하기</h3><p style="font-size:13px;color:#666">랭킹에 표시되는 이름이에요.<br>한글·영문·숫자·_ 2~12자</p>
+      <input name="n" maxlength="12" placeholder="닉네임" required autocomplete="off" value="${esc(Auth.profile ? Auth.profile.nickname : '')}">
+      <p class="au-msg"></p><button class="btn">저장</button> ${force?'':'<button class="btn" type="button" data-x style="background:#999">닫기</button>'}</form>`;
+    document.body.append(m);
+    const f = m.querySelector('form'), msg = m.querySelector('.au-msg'); f.n.focus();
+    if(!force) m.querySelector('[data-x]').onclick = () => m.remove();
+    f.onsubmit = async e => {
+      e.preventDefault(); const nickname = f.n.value.trim();
+      if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(nickname)) return msg.textContent = '한글·영문·숫자·_ 로 2~12자만 가능해요.';
+      msg.textContent = '저장 중…';
+      const { error } = await Auth.sb.from('profiles').upsert({user_id:Auth.user.id, nickname});
+      if(error) return msg.textContent = error.code==='23505' ? '이미 사용 중인 닉네임이에요.' : '저장하지 못했어요: ' + error.message;
+      Auth.profile = {nickname}; Auth.ui(); m.remove(); Rank.load();
+    };
+  },
+  push(ep, score){ if(Auth.sb && Auth.user) Auth.sb.from('scores').upsert({user_id:Auth.user.id, ep, score}).then(({error})=>error ? console.warn(error) : Rank.load()); },
   modal(gate){
     if(document.querySelector('.au-modal')) return;
     const m = document.createElement('div'); m.className = 'au-modal' + (gate ? ' gate' : '');
@@ -134,6 +173,7 @@ const Auth = {
 addEventListener('click', e => {
   if(e.target.closest('[data-login]')) Auth.modal();
   if(e.target.closest('[data-out]')) Auth.sb.auth.signOut();
+  if(e.target.closest('[data-nick]')) Auth.nickModal(false);
 });
 addEventListener('DOMContentLoaded', ()=>{});
 Auth.init(); paintThumbs();

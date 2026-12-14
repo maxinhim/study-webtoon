@@ -1,0 +1,30 @@
+-- Supabase 대시보드 > SQL Editor 에 통째로 붙여 넣고 Run 하세요. (여러 번 실행해도 안전합니다)
+
+-- 1) 닉네임 테이블
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  nickname text not null check (nickname ~ '^[가-힣A-Za-z0-9_]{2,12}$'),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists profiles_nickname_lower on public.profiles (lower(nickname));
+alter table public.profiles enable row level security;
+
+drop policy if exists "profiles_select_own" on public.profiles;
+drop policy if exists "profiles_insert_own" on public.profiles;
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_select_own" on public.profiles for select using (auth.uid() = user_id);
+create policy "profiles_insert_own" on public.profiles for insert with check (auth.uid() = user_id);
+create policy "profiles_update_own" on public.profiles for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- 2) 해금 달성도 랭킹 (닉네임과 달성 화 수만 공개. 95점 이상 = 해금 조건 달성)
+create or replace function public.leaderboard()
+returns table(nickname text, cleared int)
+language sql stable security definer set search_path = public as $$
+  select p.nickname, count(distinct s.ep) filter (where s.score >= 95)::int as cleared
+  from public.profiles p
+  left join public.scores s on s.user_id = p.user_id
+  group by p.user_id, p.nickname, p.created_at
+  order by cleared desc, coalesce(sum(s.score), 0) desc, p.created_at asc
+  limit 10
+$$;
+grant execute on function public.leaderboard() to anon, authenticated;
