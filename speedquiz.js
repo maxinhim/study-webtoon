@@ -1,4 +1,4 @@
-// "두근두근 선배와 함께" 스피드퀴즈: 5초 안에 단답 → 정답이면 검은 칸(모자이크 1칸)이 노랗게 번쩍이고 사라지며 원본 픽셀 공개
+// "두근두근 선배와 함께" 스피드퀴즈: 5초 안에 단답 → 정답이면 사진의 검은 막대가 모자이크 1칸씩 노랗게 번쩍이고 사라지며 원본(x_orig.jpg) 픽셀 공개
 // 문제 형식: [분류, 질문, 정답, [허용 표기…]]
 const SQ_Q = [
  ['계시록','요한이 유배되어 계시를 받은 섬은?','밧모섬',['밧모']],
@@ -57,14 +57,24 @@ const SQ_Q = [
  ['교회론','하나님이 우리 눈높이로 낮추심: 칼빈의 ○○ (ㅈㅇ)','적응',['맞추심']]
 ];
 const SQ_TIME = 5000;
-// 영구적으로 검은 막대가 그려진 영역(x_base.jpg)은 공개 대상에서 제외
-const SQ_BARS = [[95,205,335,355],[80,445,345,560]];
-const SQ_CELLS = CELLS.filter(([x,y]) => !SQ_BARS.some(([a,b,c,d]) => x>=a-1 && x+CELL<=c+1 && y>=b-1 && y+CELL<=d+1));
+// x_base.jpg 의 검은 막대 영역 [x0,y0,x1,y1] / 그 아래 원본은 x_orig.jpg (같은 400x560, 위치 일치)
+const SQ_BARS = [[95,205,336,356],[80,445,346,560]];
+const XO = new Image(); XO.src = 'images/x_orig.jpg';
+const sqReady = Promise.all([XO.decode().catch(()=>{}), ready]);
+// 막대와 겹치는 모자이크 칸만 [x, y, 막대와 겹친 영역 ix,iy,iw,ih]. 막대 중심에서 바깥으로, 두 막대를 번갈아 공개
+const SQ_CELLS = (() => {
+  const lists = SQ_BARS.map(([a,b,c,d]) => { const cx=(a+c)/2, cy=(b+d)/2, out=[];
+    for(const [x,y] of CELLS){ const ix=Math.max(x,a), iy=Math.max(y,b), jx=Math.min(x+CELL,c), jy=Math.min(y+CELL,d);
+      if(jx>ix && jy>iy) out.push([x,y,ix,iy,jx-ix,jy-iy]); }
+    return out.sort((p,q)=>Math.hypot(p[0]+10-cx,p[1]+10-cy)-Math.hypot(q[0]+10-cx,q[1]+10-cy)); });
+  const out = []; for(let k=0;k<Math.max(...lists.map(l=>l.length));k++) lists.forEach(l => l[k] && out.push(l[k]));
+  return out;
+})();
 const sqNorm = s => String(s).toLowerCase().replace(/[\s·.,!?'"~\-]/g,'');
 
 const SpeedQuiz = (() => {
   let root, cv, g, loop = 0, st;
-  const key = () => 'sq_' + (Auth.user ? Auth.user.id : 'anon');
+  const key = () => 'sq2_' + (Auth.user ? Auth.user.id : 'anon');
   const store = () => Object.assign({n:0, best:0}, load(key())||{});
   const persist = () => save(key(), {n:st.n, best:st.best});
   const $q = s => root.querySelector(s);
@@ -75,7 +85,7 @@ const SpeedQuiz = (() => {
     st = {n:Math.min(s.n,SQ_CELLS.length), best:s.best, combo:0, tries:0, right:0, phase:'idle', deck:[], q:null, fx:null, parts:[]};
     root.innerHTML = `<div class="sq">
       <h3 class="sq-h">⚡ 두근두근 스피드퀴즈</h3>
-      <p class="sq-sub">5초 안에 단답을 입력! 정답이면 <b>검은 칸 1개</b>가 노랗게 번쩍이며 사라져요</p>
+      <p class="sq-sub">5초 안에 단답을 입력! 정답이면 <b>검은 막대 1칸</b>이 노랗게 번쩍이며 사라져요</p>
       <div class="sq-stage"><canvas width="${W}" height="${H}"></canvas><div class="sq-big"></div></div>
       <div class="sq-hud"><span>🔓 <b data-n></b></span><span>🔥 콤보 <b data-c>0</b></span><span>🏆 최고 <b data-b></b></span><span>🎯 <b data-r>-</b></span></div>
       <div class="sq-prog"><i></i></div>
@@ -89,7 +99,7 @@ const SpeedQuiz = (() => {
     cv = $q('canvas'); g = cv.getContext('2d');
     $q('.sq-start').onclick = begin;
     $q('.sq-form').onsubmit = e => { e.preventDefault(); submit(); };
-    ready.then(() => { hud(); frame(); });
+    sqReady.then(() => { hud(); frame(); });
   }
   function hud(){
     $q('[data-n]').textContent = `${st.n} / ${SQ_CELLS.length}`;
@@ -154,26 +164,26 @@ const SpeedQuiz = (() => {
   function quit(){ stop(); }
   function frame(){
     if(!root || !root.isConnected) return stop();
-    const now = performance.now(), [cx,cy] = SQ_CELLS[Math.min(st.n,SQ_CELLS.length-1)] || [0,0];
-    g.drawImage(XB,0,0);
-    // 아직 안 열린 칸: 검은 네모
+    const now = performance.now(), last = Math.min(st.n,SQ_CELLS.length-1), [cx,cy,ix,iy,iw,ih] = SQ_CELLS[last];
+    g.drawImage(XB,0,0);                                   // 검은 막대가 그려진 사진
+    for(let i=0;i<st.n;i++){ const [x,y] = SQ_CELLS[i]; g.drawImage(XO,x,y,CELL,CELL,x,y,CELL,CELL); }   // 공개된 칸: 원본 픽셀
     g.fillStyle = '#000'; g.strokeStyle = '#2a2a2a'; g.lineWidth = 1;
-    for(let i=st.n;i<SQ_CELLS.length;i++){ const [x,y] = SQ_CELLS[i]; g.fillRect(x,y,CELL,CELL); g.strokeRect(x+.5,y+.5,CELL-1,CELL-1); }
+    for(let i=st.n;i<SQ_CELLS.length;i++){ const [,,x,y,w,h] = SQ_CELLS[i]; g.fillRect(x,y,w,h); g.strokeRect(x+.5,y+.5,w-1,h-1); }
     if(st.phase==='ask' && st.n<SQ_CELLS.length){   // 현재 칸 깜빡임
-      const p = .5+.5*Math.sin(now/120); g.strokeStyle = `rgba(255,226,89,${.4+.6*p})`; g.lineWidth = 3; g.strokeRect(cx+1.5,cy+1.5,CELL-3,CELL-3);
+      const p = .5+.5*Math.sin(now/120); g.strokeStyle = `rgba(255,226,89,${.4+.6*p})`; g.lineWidth = 3; g.strokeRect(ix+1.5,iy+1.5,iw-3,ih-3);
       const left = Math.max(0, SQ_TIME-(now-st.t0)), clock = $q('.sq-clock i');
       clock.style.width = left/SQ_TIME*100+'%'; $q('.sq-clock').classList.toggle('low', left<2000);
       const sec = Math.ceil(left/1000); if(sec<=3 && sec<st.tickAt){ st.tickAt = sec; SFX.tick(); }
       if(left<=0) resolve(false, SQ_TIME);
     }
     if(st.fx){
-      const e = now-st.fx.t0, [x,y] = SQ_CELLS[st.fx.i];
+      const e = now-st.fx.t0, [,,x,y,w,h] = SQ_CELLS[st.fx.i];
       if(st.fx.kind==='yes'){
         if(e<480){ const on = Math.floor(e/80)%2===0;           // 노랗게 번쩍번쩍
-          g.save(); g.shadowColor = '#ffe259'; g.shadowBlur = 26; g.fillStyle = on ? '#ffe259' : '#000'; g.fillRect(x-1,y-1,CELL+2,CELL+2); g.restore(); }
-        else if(e<1000){ g.save(); g.shadowColor = '#ffe259'; g.shadowBlur = 30*(1-(e-480)/520); g.fillStyle = `rgba(255,226,89,${1-(e-480)/520})`; g.fillRect(x,y,CELL,CELL); g.restore(); }
+          g.save(); g.shadowColor = '#ffe259'; g.shadowBlur = 26; g.fillStyle = on ? '#ffe259' : '#000'; g.fillRect(x-1,y-1,w+2,h+2); g.restore(); }
+        else if(e<1000){ g.save(); g.shadowColor = '#ffe259'; g.shadowBlur = 30*(1-(e-480)/520); g.fillStyle = `rgba(255,226,89,${1-(e-480)/520})`; g.fillRect(x,y,w,h); g.restore(); }
       } else if(e<900){ const on = Math.floor(e/110)%2===0 && e<660;   // 오답: 빨갛게 떨다가 다시 검게
-        g.fillStyle = on ? '#ff3b30' : '#000'; g.fillRect(x,y,CELL,CELL); g.fillStyle = '#fff'; g.font = '900 16px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; if(on) g.fillText('✕',x+CELL/2,y+CELL/2+1); }
+        g.fillStyle = on ? '#ff3b30' : '#000'; g.fillRect(x,y,w,h); g.fillStyle = '#fff'; g.font = '900 16px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; if(on) g.fillText('✕',x+w/2,y+h/2+1); }
     }
     st.parts = st.parts.filter(p => p.life>0);
     g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#ffe259';
