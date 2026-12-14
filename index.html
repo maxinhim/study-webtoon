@@ -379,7 +379,7 @@ function render(){
   $('quiz').style.display = quiz ? 'block' : 'none';
   $('lock').style.display = 'none';
   watcher && watcher.disconnect();
-  quizStop();
+  quizStop(); typeof SpeedQuiz!=='undefined' && SpeedQuiz.stop();
   $('home').style.display = work ? 'block' : 'none';
   pop(false);
   $('viewer').style.display = e ? 'block' : 'none';
@@ -387,10 +387,10 @@ function render(){
   if(quiz) showQuiz();
   if(adult){
     const says = ['드디어 해금했구나…<br>기다렸어 ♥','조금만 더 내려와 봐','잠깐, 주변에<br>아무도 없지…?','이건 너한테만<br>보여주는 거야','심장 소리<br>여기까지 들려','자, 눈 크게 뜨고…','하나… 둘…'];
-    $('abody').innerHTML = `<div class="xwrap"><canvas id="xreveal"></canvas><p>전체 해금 진행도</p>${heartBar(Score.pct())}<p style="font-size:13px;color:#888">각 화 퀴즈 ${PASS}점 이상이면 조금씩 공개됩니다</p></div>` + (unlocked()
+    $('abody').innerHTML = `<div class="xwrap"><canvas id="xreveal"></canvas><p>전체 해금 진행도</p>${heartBar(Score.pct())}<p style="font-size:13px;color:#888">각 화 퀴즈 ${PASS}점 이상이면 조금씩 공개됩니다</p></div><section id="sq"></section>` + (unlocked()
       ? `<div class="prank">${says.map(t=>`<div class="say">${t}</div>`).join('')}<div class="gotcha">되겠냐??ㅋㅋ<a class="btn" href="#work">공부 웹툰이나 보러 가기</a></div></div>`
       : `<div class="teaser fade"></div><div id="stop" style="height:10px"></div>`);
-    paintThumbs();
+    paintThumbs(); typeof SpeedQuiz!=='undefined' && SpeedQuiz.mount($('sq'));
     if(!unlocked()) watch($('stop'), () => $('lock').style.display='flex');
   }
   if(work) showWork(se);
@@ -428,6 +428,7 @@ addEventListener('hashchange', render);
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="unlock.js"></script>
+<script src="speedquiz.js"></script>
 <script>render();</script>
 </body>
 </html>
