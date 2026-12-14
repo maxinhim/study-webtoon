@@ -296,7 +296,7 @@ function showWork(se){
   const sk = se===SERIES.church ? 'c' : 'r';
   $('list').innerHTML = se.eps.map((e,i) => { const k = sk+(i+1), v = Score.get(k), ok = Score.ok(k);
     return `<li><a href="${se.hash(i+1)}"><img class="thumb" src="${src(se,i+1,1)}" loading="lazy" alt=""><div><div class="title">${name(se,i)}</div><div class="sub">${e.pages}쪽</div></div></a>
-    <div class="sc"><b>${v==null?'-':v+'점'}</b><span class="bd ${ok?'on':'off'}">${ok?'해금조건 달성':'미달성'}</span><a class="qb" href="#quiz${sk==='c'?'c':''}${i+1}">퀴즈풀기</a></div></li>`}).join('')
+    <div class="sc"><b>${v==null?'-':v+'점'}</b><span class="bd ${ok?'on':'off'}">${ok?'해금조건 달성':'미달성'}</span>${canView(se,i+1)?`<a class="qb" href="#quiz${sk==='c'?'c':''}${i+1}">퀴즈풀기</a>`:`<span class="qb off" title="${i}화 퀴즈를 먼저 통과하세요">퀴즈풀기</span>`}</div></li>`}).join('')
     + `<li style="display:block;padding:16px 0;border:0"><b>전체 해금 진행도</b>${heartBar(Score.pct())}</li>`;
 }
 

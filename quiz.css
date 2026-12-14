@@ -189,3 +189,5 @@
 .au-msg{min-height:20px;color:#e5005b;font-size:13px;margin:6px 0}
 .uc-slam{top:3%;font-size:clamp(34px,8vw,64px)}
 .uc-card{margin-top:110px;width:min(55vw,250px)}
+
+.sc .qb.off{background:#ccc;color:#fff;cursor:not-allowed;pointer-events:none}
