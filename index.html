@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="quiz.css">
-<title>계시록 기말고사 만화</title>
+<title>웹툰 81th종말</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Pretendard','Malgun Gothic',sans-serif;color:#222;background:#fff;word-break:keep-all}
@@ -77,6 +77,11 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 #lock div{background:#fff;border-radius:12px;padding:30px 24px;max-width:400px;text-align:center}
 #lock p{font-size:18px;font-weight:700;line-height:1.6;margin:10px 0 20px}
 #lock .btn,.end .btn{margin:4px}
+#glock{display:none;position:fixed;inset:0;background:#000c;z-index:8;align-items:center;justify-content:center;padding:20px}
+#glock div{background:#fff;border-radius:12px;padding:30px 24px;max-width:400px;text-align:center}
+#glock p{font-size:18px;font-weight:700;line-height:1.6;margin:10px 0 20px}
+#glock .btn{margin:4px}
+.gspace{height:100vh;background:linear-gradient(#fff,#1b1b1b 30%)}
 .game{background:linear-gradient(160deg,#1d1740,#3b1d5c);color:#fff;border-radius:16px;padding:20px;margin:20px 0 60px;text-align:center;position:relative}
 .game h2{margin:8px 0}.game .dim{opacity:.75;font-size:14px;margin-bottom:12px}
 .sound{display:flex;justify-content:flex-end;align-items:center;gap:6px}
@@ -177,7 +182,7 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 <body>
 
 <main id="portal">
-  <div class="w top"><span><b>웹툰</b> 계시록 노트</span><span id="authbox"></span></div>
+  <div class="w top"><span><b>웹툰</b> 81th종말</span><span id="authbox"></span></div>
   <nav class="menu"><div class="w"><a class="on" href="#">홈</a><a href="#work">계시록</a><a href="#work2">교회론·종말론</a><a data-fake>컷츠</a><a data-fake>베스트도전</a><a data-fake>도전만화</a><a data-fake>마이페이지</a></div></nav>
   <div class="w">
     <h2 class="sec">목요웹툰</h2>
@@ -200,12 +205,12 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 </div></div>
 
 <main id="home">
-  <header><a class="wrap" href="#"><b>웹툰</b> 계시록 노트</a></header>
+  <header><a class="wrap" href="#"><b>웹툰</b> 81th종말</a></header>
   <section class="wrap info">
     <img id="wcover" alt="작품 표지">
     <div>
       <h1 id="wtitle"></h1>
-      <div class="meta"><span>박다니엘</span> 편집</div>
+      <div class="meta"><span>작가 미상</span></div>
       <p id="wdesc"></p>
       <a class="btn" id="wfirst">첫회보기</a> <a class="btn alt" id="wother"></a>
     </div>
@@ -217,7 +222,7 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 </main>
 
 <main id="quiz">
-  <header><a class="wrap" href="#"><b>웹툰</b> 계시록 노트</a></header>
+  <header><a class="wrap" href="#"><b>웹툰</b> 81th종말</a></header>
   <div class="wrap" id="qbody"></div>
 </main>
 
@@ -229,6 +234,12 @@ h2.sec{font-size:21px;margin:36px 0 16px}
   <span style="font-size:40px">🔒</span>
   <p>모든 화 퀴즈를 95점 이상 받으면<br>완전 해금</p>
   <a class="btn" href="#1">공부 웹툰 정독</a> <a class="btn" href="#quiz">퀴즈 풀기</a> <a class="btn" href="#" style="background:#999">닫기</a>
+</div></div>
+
+<div id="glock"><div>
+  <span style="font-size:40px">🔒</span>
+  <p id="gmsg"></p>
+  <a class="btn" id="gbtn"></a> <a class="btn" id="glist" style="background:#999">목록으로</a>
 </div></div>
 
 <main id="viewer">
@@ -269,6 +280,9 @@ const SERIES = {
        desc:'교회론과 종말론, 성경구절로 정복한다!<br>신학생 은금성의 교회론·종말론 탈출기: 성구 정복편.', other:['#work','계시록 만화 보기']}
 };
 const $ = id => document.getElementById(id);
+// 순서 해금: 1화는 항상, n화는 (n-1)화 퀴즈를 통과해야 전체 열람
+const skey = (se,n) => (se===SERIES.church?'c':'r')+n;
+const canView = (se,n) => n<=1 || Score.ok(skey(se,n-1));
 const src = (se,ep,p) => `images/${se.img}${ep}_${String(p).padStart(2,'0')}.jpg`;
 const name = (se,i) => `${i+1}화. ${se.eps[i].title}`;
 
@@ -303,7 +317,7 @@ const F = [
 ];
 const cover = (f,extra='') => `<div class="cover" style="background:linear-gradient(160deg,${f[3]},#111)"><i>${f[2]}</i><img class="art" src="images/covers/c${String(F.indexOf(f)+1).padStart(2,'0')}.png" alt="" onerror="this.remove()">${extra}</div>`;
 const card = (f,num) => `<div class="card" data-fake>${cover(f,`<strong>${f[0]}</strong>`+(num?`<em>${num}</em>`:''))}<div class="title"><span class="up">UP</span>${f[0]}</div><div class="sub">${f[1]}</div></div>`;
-$('thu').innerHTML = `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span>계시록 기말고사 만화</div><div class="sub">박다니엘</div></a>` + `<a class="card" href="#adult"><div class="cover" data-xthumb style="background-image:url(images/x_thumb.jpg)"><span class="age">19</span><span></span><strong>계시록<br>비키니 과외</strong></div><div class="title"><span class="up">UP</span>계시록 기말고사 만화</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span>교회론·종말론 만화</div><div class="sub">박다니엘</div></a>` + F.slice(0,2).map(f=>card(f)).join('');
+$('thu').innerHTML = `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span>계시록 기말고사 만화</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#adult"><div class="cover" data-xthumb style="background-image:url(images/x_thumb.jpg)"><span class="age">19</span><span></span><strong>두근두근<br>선배와 함께</strong></div><div class="title"><span class="up">UP</span>계시록 기말고사 만화</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span>교회론·종말론 만화</div><div class="sub">작가 미상</div></a>` + F.slice(0,2).map(f=>card(f)).join('');
 $('hot').innerHTML = F.slice(4,9).map((f,i)=>card(f,i+1)).join('');
 $('fresh').innerHTML = F.slice(9).map(f=>`<div class="card" data-fake>${cover(f)}<div class="title">${f[0]}</div><div class="sub">${f[1]}</div><div class="sub">${f[4]}</div></div>`).join('');
 $('ranks').innerHTML = [7,8,0,5,6].map((k,i)=>`<div class="rank" data-fake>${cover(F[k])}<b>${i+1}</b><div><div class="title">${F[k][0]}</div><div class="sub">${F[k][1]}</div></div></div>`).join('');
@@ -336,6 +350,14 @@ function render(){
   const e = se.eps[n-1];
   const work = location.hash==='#work' || location.hash==='#work2';
   const adult = location.hash==='#adult', quiz = /^#quiz(c?\d*)$/.test(location.hash);
+  document.querySelectorAll('.au-modal.gate').forEach(x=>x.remove());
+  $('glock').style.display = 'none';
+  if((e||work||adult||quiz) && !Auth.user){   // 로그인 필수
+    for(const id of ['portal','home','quiz','adult','viewer','lock']) $(id).style.display = 'none';
+    watcher && watcher.disconnect(); quizStop(); window.scrollTo(0,0);
+    if(Auth.ready) Auth.modal(true);
+    return;
+  }
   $('portal').style.display = e||work||adult||quiz ? 'none' : 'block';
   $('adult').style.display = adult ? 'block' : 'none';
   $('quiz').style.display = quiz ? 'block' : 'none';
@@ -363,6 +385,15 @@ function render(){
     const a = $(id), ok = t>=1 && t<=se.eps.length;
     a.classList.toggle('off', !ok);
     ok ? a.href = se.hash(t) : a.removeAttribute('href');
+  }
+  if(!canView(se,n)){
+    const pse = se.title, pn = n-1;
+    $('content').innerHTML = `<div class="pages"><img src="${src(se,n,1)}" width="1080" height="1920" alt="${n}화 1쪽"></div><div class="gspace"><div id="gstop" style="height:10px"></div></div>`;
+    $('gmsg').innerHTML = `먼저 ${pse}의 ${pn}화 퀴즈를<br>통과해야 볼 수 있습니다`;
+    $('gbtn').href = se.hash(pn); $('gbtn').textContent = `${pse} ${pn}화 보기`;
+    $('glist').href = se.work;
+    watch($('gstop'), () => $('glock').style.display='flex');
+    return;
   }
   $('content').innerHTML = `<div class="pages">${Array.from({length:e.pages},(_,i)=>`<img src="${src(se,n,i+1)}" width="1080" height="1920" alt="${n}화 ${i+1}쪽" ${i>1?'loading="lazy"':''}>`).join('')}</div>
     <div class="end"><p>${n}화 끝</p><a class="btn" href="${n<se.eps.length?se.hash(n+1):se.work}">${n<se.eps.length?'다음화 보기':'목록으로'}</a></div>`;

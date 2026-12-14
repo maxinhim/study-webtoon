@@ -33,16 +33,17 @@ function showQuiz(){
   const m = /^#quiz(c?)(\d*)$/.exec(location.hash) || [];
   S = m[1] ? SET.church : SET.rev;
   const k = Number(m[2]) - 1;
-  if(S.stages[k] && read.has(S.read(k+1))) return start(k);
+  const SE = S===SET.church ? SERIES.church : SERIES.rev;
+  if(S.stages[k] && read.has(S.read(k+1)) && canView(SE,k+1)) return start(k);
   const total = S.stages.length, passedN = S.cleared.size;
   $('qbody').innerHTML = `<div class="wt wt-menu">${soundBar()}
     <div class="wt-title"><small>은금성의</small>${S.label}<br><b>서바이벌</b></div>
     <p class="wt-sub wt-tabs"><a class="wt-btn ${S===SET.rev?'':'ghost'}" href="#quiz">계시록 5화</a> <a class="wt-btn ${S===SET.church?'':'ghost'}" href="#quizc">교회론·종말론 12화</a></p>
     <p class="wt-sub">화마다 선배의 질문 8개 · 목숨 3개 · 두 시리즈를 모두 통과하면 <b>???</b> 해금</p>
-    <div class="wt-eps">${S.stages.map((s,i)=>{const open = read.has(S.read(i+1)), ok = S.cleared.has(i);
+    <div class="wt-eps">${S.stages.map((s,i)=>{const open = read.has(S.read(i+1)) && canView(SE,i+1), ok = S.cleared.has(i);
       return `<button class="wt-ep ${open?'':'locked'} ${ok?'ok':''}" ${open?`data-stage="${i}"`:`data-read="${i+1}"`}>
         <img src="images/${S.pg}${i+1}_01.jpg" loading="lazy" alt=""><span class="no">${i+1}화</span>
-        <span class="nm">${s.title.split('· ')[1]}<small>${open?CAST[0].mentor+'의 질문 8개':'먼저 '+(i+1)+'화를 정독하세요'}</small></span>
+        <span class="nm">${s.title.split('· ')[1]}<small>${open?CAST[0].mentor+'의 질문 8개':(canView(SE,i+1)?'먼저 '+(i+1)+'화를 정독하세요':'먼저 '+i+'화 퀴즈를 통과하세요')}</small></span>
         ${ok?'<i class="stamp">합격</i>':open?'<i class="go">도전 ▶</i>':'<i class="lock">🔒</i>'}</button>`}).join('')}</div>
     <div class="wt-prog"><i style="width:${passedN/total*100}%"></i><span>${passedN} / ${total} 통과</span></div>
     ${passed?'<a class="wt-btn glow" href="#adult">🎉 해금 성공! 보러 가기 ♥</a>':''}</div>`;

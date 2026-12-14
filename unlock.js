@@ -45,7 +45,7 @@ async function cardUnlock(label, prev, now){
   o.innerHTML = `<div class="uc-rays"></div><div class="uc-ring"></div><div class="uc-ring r2"></div><div class="uc-ring r3"></div>
     <div class="uc-slam">SPECIAL<br>UNLOCK!!</div>
     <div class="uc-card"><div class="uc-inner"><div class="uc-front"><canvas></canvas><div class="uc-holo"></div>
-      <div class="uc-name"><span class="age">19</span>계시록 비키니 과외</div><div class="uc-sub">${label} 해금 조건 달성!</div></div>
+      <div class="uc-name"><span class="age">19</span>두근두근 선배와 함께</div><div class="uc-sub">${label} 해금 조건 달성!</div></div>
       <div class="uc-back">★</div></div></div>
     <div class="uc-gauge">${heartBar(prev)}<p>전체 해금 조건 <b>${Math.round(prev*100)}%</b> → <b>${Math.round(now*100)}%</b></p></div>
     <button class="wt-btn glow uc-ok">확인 ♥</button>`;
@@ -81,14 +81,15 @@ function recordScore(key, score, label){
 
 // ---------- 로그인 (Supabase) ----------
 const Auth = {
-  sb: null, user: null,
+  sb: null, user: null, ready: false,
   async init(){
     const box = document.getElementById('authbox'); if(!box) return;
-    if(!window.SUPABASE_URL || !window.supabase){ box.innerHTML = '<small class="au-off">로그인 준비 중</small>'; return; }
+    if(!window.SUPABASE_URL || !window.supabase){ box.innerHTML = '<small class="au-off">로그인 준비 중</small>'; Auth.ready = true; render(); return; }
     Auth.sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data } = await Auth.sb.auth.getSession(); Auth.user = data.session && data.session.user;
-    Auth.sb.auth.onAuthStateChange((_e, s) => { Auth.user = s && s.user; Auth.ui(); if(Auth.user) Auth.pull(); });
-    Auth.ui(); if(Auth.user) Auth.pull();
+    Auth.sb.auth.onAuthStateChange((_e, s) => { const prev = Auth.user && Auth.user.id; Auth.user = s && s.user; Auth.ui();
+      if(prev !== (Auth.user && Auth.user.id)) Auth.user ? Auth.pull() : render(); });
+    Auth.ui(); Auth.ready = true; Auth.user ? Auth.pull() : render();
   },
   ui(){
     const box = document.getElementById('authbox');
@@ -96,24 +97,28 @@ const Auth = {
   },
   async pull(){
     const { data, error } = await Auth.sb.from('scores').select('ep,score'); if(error) return console.warn(error);
-    const local = {...Score.data};
+    // 다른 계정이면 이 브라우저의 이전 점수를 이어받지 않는다 (순서 해금 우회 방지)
+    if(load('scores_uid') && load('scores_uid') !== Auth.user.id) Score.data = {};
+    save('scores_uid', Auth.user.id);
     (data||[]).forEach(r => { if(!(Score.data[r.ep] >= r.score)) Score.data[r.ep] = r.score; });
     save('scores', Score.data);
     const up = Object.entries(Score.data).filter(([k,v]) => !(data||[]).some(r=>r.ep===k && r.score>=v)).map(([ep,score])=>({user_id:Auth.user.id, ep, score}));
     if(up.length) await Auth.sb.from('scores').upsert(up);
-    paintThumbs(); if(/^#work/.test(location.hash)) render();
+    paintThumbs(); render();
   },
   push(ep, score){ if(Auth.sb && Auth.user) Auth.sb.from('scores').upsert({user_id:Auth.user.id, ep, score}).then(({error})=>error&&console.warn(error)); },
-  modal(){
-    const m = document.createElement('div'); m.className = 'au-modal';
-    m.innerHTML = `<form class="au-form"><h3>로그인 / 회원가입</h3>
+  modal(gate){
+    if(document.querySelector('.au-modal')) return;
+    const m = document.createElement('div'); m.className = 'au-modal' + (gate ? ' gate' : '');
+    m.innerHTML = `<form class="au-form"><h3>로그인 / 회원가입</h3>${gate?'<p style="font-size:13px;color:#666">웹툰과 퀴즈는 로그인 후 이용할 수 있어요.</p>':''}
       <input type="email" name="e" placeholder="이메일" required autocomplete="email">
       <input type="password" name="p" placeholder="비밀번호 (6자 이상)" required minlength="6" autocomplete="current-password">
       <p class="au-msg"></p>
-      <button class="btn" name="in">로그인</button> <button class="btn alt" type="button" data-up>회원가입</button> <button class="btn" type="button" data-x style="background:#999">닫기</button></form>`;
+      <button class="btn" name="in">로그인</button> <button class="btn alt" type="button" data-up>회원가입</button> <button class="btn" type="button" data-x style="background:#999">${gate?'홈으로':'닫기'}</button></form>`;
     document.body.append(m);
     const f = m.querySelector('form'), msg = m.querySelector('.au-msg');
     const go = async up => {
+      if(!Auth.sb) return msg.textContent = '로그인 서비스에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
       msg.textContent = '잠시만요…';
       const cred = {email:f.e.value.trim(), password:f.p.value};
       const { error } = up ? await Auth.sb.auth.signUp(cred) : await Auth.sb.auth.signInWithPassword(cred);
@@ -123,7 +128,7 @@ const Auth = {
     };
     f.onsubmit = e => { e.preventDefault(); go(false); };
     m.querySelector('[data-up]').onclick = () => f.reportValidity() && go(true);
-    m.querySelector('[data-x]').onclick = () => m.remove();
+    m.querySelector('[data-x]').onclick = () => { m.remove(); if(gate) location.hash = ''; };
   }
 };
 addEventListener('click', e => {
