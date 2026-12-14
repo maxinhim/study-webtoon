@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="quiz.css">
+<title>계시록 기말고사 만화</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Malgun Gothic',sans-serif;color:#222;background:#fff;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid #eee}
+header .wrap{height:58px;display:flex;align-items:center;gap:6px;font-size:21px;font-weight:800}
+header b{color:#00dc64}
+.info{display:flex;gap:20px;padding-top:28px;padding-bottom:24px}
+.info img{width:150px;height:190px;object-fit:cover;object-position:center top;border-radius:8px;flex:none}
+.info h1{font-size:23px;margin-bottom:8px}
+.meta{font-size:14px;color:#888;margin-bottom:12px}
+.meta span{color:#222;font-weight:700}
+.info p{font-size:14px;line-height:1.7;color:#555;margin-bottom:14px}
+.btn{display:inline-block;background:#00dc64;color:#fff;font-weight:700;font-size:14px;padding:10px 20px;border-radius:6px}
+.btn.alt{background:#fff;color:#00a84d;box-shadow:inset 0 0 0 1px #00dc64}
+.count{border-bottom:1px solid #222;padding:12px 0;font-size:14px;font-weight:700}
+.list{list-style:none}
+.list li{border-bottom:1px solid #eee}
+.list a,.list div.row{display:flex;gap:16px;align-items:center;padding:12px 0}
+.list a:hover{background:#f7f7f7}
+.thumb{width:120px;height:76px;border-radius:4px;object-fit:cover;object-position:center 22%;flex:none}
+.soon .thumb{display:flex;align-items:center;justify-content:center;background:#ececec;color:#aaa;font-size:13px}
+.title{font-size:15px;font-weight:600}
+.sub{font-size:13px;color:#999;margin-top:4px}
+.soon .title{color:#999}
+/* 홈 */
+.w{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:24px;font-weight:900}
+.top b,header b{color:#00dc64}
+.top input{border:1px solid #ddd;padding:11px 14px;width:300px;max-width:50%;font-size:14px}
+.menu{border-top:1px solid #eee;border-bottom:1px solid #eee}
+.menu .w{display:flex;gap:4px;overflow-x:auto}
+.menu a{padding:20px 18px;font-weight:700;white-space:nowrap;cursor:pointer}
+.menu a.on{background:#00dc64;color:#fff}
+h2.sec{font-size:21px;margin:36px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{cursor:pointer;min-width:0}
+.cover{aspect-ratio:5/7;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:14px 8px;overflow:hidden;color:#fff;text-align:center;position:relative;background-size:cover;background-position:center top}
+.cover .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover strong,.cover em{z-index:1}
+.cover strong{margin-top:auto}
+.cover strong:not(:last-child){margin-bottom:42px}
+.cover i{font-style:normal;font-size:70px;margin:auto}
+.cover strong{font-size:22px;line-height:1.2;text-shadow:0 2px 6px #000}
+.cover em{position:absolute;left:6px;bottom:-8px;font:900 60px/1 Arial;font-style:italic;text-shadow:0 0 5px #000}
+.card .title{margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up{border:1px solid #f33;color:#f33;font-size:10px;padding:0 3px;margin-right:4px;border-radius:2px}
+.cols{display:grid;grid-template-columns:1fr 290px;gap:40px;padding-bottom:60px}
+.new{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.new .cover{aspect-ratio:5/3}
+.rank{display:flex;gap:14px;align-items:center;padding:8px 0;cursor:pointer}
+.rank .cover{width:66px;height:88px;aspect-ratio:auto;flex:none;padding:0}
+.rank .cover i{font-size:32px}
+#pop{display:none;position:fixed;inset:0;background:#0009;z-index:9;align-items:center;justify-content:center;padding:20px}
+#pop div{background:#fff;border-radius:12px;padding:32px 26px;max-width:380px;text-align:center}
+#pop p{font-size:19px;font-weight:700;line-height:1.6;margin-bottom:22px}
+#pop .btn{border:0;cursor:pointer;margin:4px}
+#pop .gray{background:#999}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.cols{grid-template-columns:1fr}.new{grid-template-columns:repeat(2,1fr)}.cover strong{font-size:17px}.cover i{font-size:48px}}
+/* 19금·퀴즈 */
+.age{position:absolute;top:6px;right:6px;z-index:2;background:#e5002d;color:#fff;border:2px solid #fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+#adult,#quiz{display:none}
+#adult{background:#1b1b1b;min-height:100vh}
+.teaser{max-width:690px;margin:0 auto;background:#fff}
+.teaser img{display:block;width:100%}
+.fade{height:900px;background:linear-gradient(#fff,#1b1b1b 40%)}
+#lock{display:none;position:fixed;inset:0;background:#000c;z-index:8;align-items:center;justify-content:center;padding:20px}
+#lock div{background:#fff;border-radius:12px;padding:30px 24px;max-width:400px;text-align:center}
+#lock p{font-size:18px;font-weight:700;line-height:1.6;margin:10px 0 20px}
+#lock .btn,.end .btn{margin:4px}
+.game{background:linear-gradient(160deg,#1d1740,#3b1d5c);color:#fff;border-radius:16px;padding:20px;margin:20px 0 60px;text-align:center;position:relative}
+.game h2{margin:8px 0}.game .dim{opacity:.75;font-size:14px;margin-bottom:12px}
+.sound{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.sound button{background:none;border:0;font-size:22px;cursor:pointer}.sound input{width:90px}
+.stage{display:flex;width:100%;align-items:center;gap:14px;padding:12px 16px;margin:10px 0;border:2px solid #ffd54a;border-radius:12px;background:#ffffff14;color:#fff;cursor:pointer;text-align:left;font:inherit;transition:transform .15s}
+.stage:hover:enabled{transform:scale(1.03);background:#ffffff28}
+.stage:disabled{opacity:.4;border-color:#777;cursor:default}
+.stage span{font-size:34px}.stage b{flex:1}.stage small{display:block;font-weight:400;opacity:.7}.stage em{font-style:normal;color:#ffd54a;font-weight:800}
+.hud{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin:4px 0}
+.arena{display:flex;align-items:center;gap:12px;margin:6px 0}
+.hero,.boss{font-size:54px;display:inline-block;animation:bob 1.4s ease-in-out infinite}
+.boss{animation-delay:.5s}
+@keyframes bob{50%{translate:0 -10px}}
+.hp{flex:1;text-align:right}.hp small{display:block;opacity:.8}
+.hp i,.clock i{display:block;height:12px;border-radius:6px;background:#ff4d6d;width:100%;transition:width .4s;margin-left:auto}
+.clock{background:#ffffff22;border-radius:6px;margin-bottom:14px}
+.clock i{height:8px;background:#00dc64;margin:0;transition:none}.clock i.low{background:#ff3b30}
+.card-q{background:#fff;color:#222;border-radius:12px;padding:18px;animation:pop .3s}
+@keyframes pop{from{scale:.85;opacity:0}}
+.kind{background:#3b1d5c;color:#fff;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700}
+.card-q h3{margin:12px 0 14px;font-size:18px;line-height:1.5}
+.opt{display:block;width:100%;margin:8px 0;padding:13px;border:2px solid #ddd;border-radius:10px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#222}
+.opt:hover:enabled{border-color:#7b4dff;background:#f4f0ff}
+.opt:disabled{background:#dff8e8;border-color:#00dc64;cursor:default}
+.opt.sel{border-color:#ff9800;background:#fff3e0}
+.opt kbd{background:#eee;border-radius:4px;padding:1px 7px;margin-right:6px}
+.ox{display:flex;gap:12px}.ox .opt{font-size:52px}
+.type{display:flex;gap:8px}.type input{flex:1;min-width:0;font-size:18px;padding:10px;border:2px solid #ddd;border-radius:10px}.type .opt{width:auto}
+.match{display:flex;gap:10px}.match>div{flex:1}
+#feed .yes,#feed .no{border-radius:10px;padding:12px;margin-top:12px;font-weight:700;background:#e3f9ea}
+#feed .no{background:#ffe5e9}
+.next{background:#7b4dff!important;color:#fff!important}
+.quit{background:none;border:0;color:#fff;opacity:.7;margin-top:14px;cursor:pointer;font:inherit}
+.result .big{font-size:90px;animation:bob 1s infinite}.result p{margin:10px 0 20px}.result .btn,.glow{border:0;cursor:pointer;display:inline-block;margin:6px}
+.result .quit{display:block;margin:14px auto 0}
+.glow{animation:glow 1s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 28px #ff6fa5;scale:1.06}}
+/* 개편 디자인 */
+#quiz{min-height:100vh}
+#quiz header{background:#ffffffee}
+.game{font-family:Jua,'Malgun Gothic',sans-serif;background:#ffffff10;backdrop-filter:blur(12px);border:1px solid #ffffff30;box-shadow:0 20px 60px #0008,inset 0 1px 0 #fff4;border-radius:24px}
+.game h2{font-family:'Black Han Sans';font-size:34px;letter-spacing:1px;background:linear-gradient(90deg,#ffe259,#ffa751,#ff6fa5);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0006)}
+.stage{border:0;border-radius:18px;background:linear-gradient(135deg,#ffffff22,#ffffff08);box-shadow:0 6px 0 #0005;padding:16px 18px}
+.stage:hover:enabled{transform:translateY(-4px) scale(1.02);box-shadow:0 10px 0 #0005,0 0 24px #ffd54a88}
+.stage:active:enabled{transform:translateY(3px);box-shadow:0 2px 0 #0005}
+.stage span{font-size:42px;filter:drop-shadow(0 4px 4px #0008)}
+.stage em{background:#ffd54a;color:#3b1d5c;border-radius:20px;padding:4px 12px;font-size:14px}
+.card-q{border-radius:20px;box-shadow:0 12px 0 #2a1450,0 20px 40px #0007;animation:flip .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes flip{from{transform:perspective(800px) rotateX(-70deg) translateY(-40px);opacity:0}}
+.card-q h3{font-family:Jua;font-size:22px;font-weight:400}
+.kind{background:linear-gradient(90deg,#7b4dff,#ff6fa5);font-family:Jua;font-weight:400;font-size:14px;padding:4px 14px}
+.opt{font-family:Jua;font-weight:400;font-size:18px;border:0;border-radius:14px;background:#f2efff;box-shadow:0 5px 0 #cfc6f5;transition:transform .1s,box-shadow .1s}
+.opt:hover:enabled{background:#e6defe;transform:translateY(-2px);box-shadow:0 7px 0 #b9aaf2}
+.opt:active:enabled{transform:translateY(4px);box-shadow:0 1px 0 #b9aaf2}
+.opt:disabled{background:#c9f7d9;box-shadow:0 5px 0 #8fe0ad}
+.opt.sel{background:#ffe7b8;box-shadow:0 5px 0 #f0b44a}
+.opt.wrong{background:#ffd0d7;box-shadow:0 5px 0 #f08a9a}
+.opt.right{background:#c9f7d9;box-shadow:0 5px 0 #6fd394;animation:pulse .5s 2}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.hp i{height:16px;background:linear-gradient(90deg,#ff3d6e,#ff9a3d);box-shadow:inset 0 -4px 0 #0003,0 0 12px #ff3d6e}
+.clock i{background:linear-gradient(90deg,#00dc64,#7dffb0)}
+.hud{font-family:Jua;font-weight:400;font-size:20px}
+.boss{font-size:72px;filter:drop-shadow(0 0 18px #ff3d6e)}
+.boss.hit{animation:hurt .4s}
+@keyframes hurt{30%{filter:brightness(3) drop-shadow(0 0 30px #fff);transform:scale(.85) rotate(-10deg)}}
+.flash{position:fixed;inset:0;z-index:18;pointer-events:none;animation:fl .35s forwards}
+@keyframes fl{from{opacity:.55}to{opacity:0}}
+.combo{position:fixed;left:50%;top:38%;z-index:21;pointer-events:none;font-family:'Black Han Sans';font-size:64px;color:#ffe259;-webkit-text-stroke:3px #3b1d5c;translate:-50% -50%;animation:cb .9s forwards}
+@keyframes cb{0%{scale:3;opacity:0;rotate:-15deg}25%{scale:1;opacity:1;rotate:-6deg}80%{opacity:1}100%{scale:1.2;opacity:0}}
+.float{font-family:'Black Han Sans';position:fixed;z-index:20;pointer-events:none;font-weight:900;translate:-50% 0;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 10px #000;animation:rise 1.1s forwards}
+@keyframes rise{0%{scale:.4;opacity:0}20%{scale:1.3;opacity:1}100%{transform:translateY(-110px);opacity:0}}
+.bit{position:fixed;z-index:19;pointer-events:none;font-style:normal;font-size:24px}
+/* 낚시 */
+.prank{max-width:690px;margin:0 auto;overflow:hidden;background:linear-gradient(#fff 0,#555 6%,#111 18%,#000 100%);padding-top:300px}
+.say{width:max-content;max-width:80%;background:#fff;border-radius:50%/45%;padding:28px 36px;margin:0 0 700px 24px;font-size:19px;font-weight:700;text-align:center;line-height:1.5;box-shadow:0 0 30px #ff7aa8}
+.say:nth-child(even){margin-left:auto;margin-right:24px}
+.gotcha{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:min(15vw,110px);text-align:center;line-height:1.2}
+.gotcha .btn{font-size:16px;margin-top:40px}
+/* 뷰어 */
+#viewer{display:none;background:#1b1b1b;min-height:100vh}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;z-index:2}
+.bar .wrap{height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
+.nav{display:flex;gap:4px;flex:none}
+.nav a{border:1px solid #ddd;border-radius:4px;padding:6px 10px;font-weight:500;font-size:13px;background:#fff}
+.nav a.off{color:#ccc;pointer-events:none}
+.pages{max-width:690px;margin:0 auto;background:#fff}
+.pages img{display:block;width:100%;height:auto}
+.end{max-width:690px;margin:0 auto;background:#fff;text-align:center;padding:30px 16px 40px}
+.end p{font-size:14px;color:#777;margin-bottom:16px}
+.wait{padding:100px 16px}
+.wait h2{margin-bottom:10px;font-size:20px}
+@media(max-width:520px){
+ .info img{width:100px;height:134px}.info h1{font-size:18px}
+ .thumb{width:90px;height:60px}.bar .t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+</style>
+</head>
+<body>
+
+<main id="portal">
+  <div class="w top"><span><b>웹툰</b> 계시록 노트</span><span id="authbox"></span></div>
+  <nav class="menu"><div class="w"><a class="on" href="#">홈</a><a href="#work">계시록</a><a href="#work2">교회론·종말론</a><a data-fake>컷츠</a><a data-fake>베스트도전</a><a data-fake>도전만화</a><a data-fake>마이페이지</a></div></nav>
+  <div class="w">
+    <h2 class="sec">목요웹툰</h2>
+    <div class="grid" id="thu"></div>
+    <div class="cols">
+      <div>
+        <h2 class="sec">가장 핫한 <b>딴짓</b> 웹툰만 모아봤어요!</h2>
+        <div class="grid" id="hot"></div>
+        <h2 class="sec">이달의 신작</h2>
+        <div class="new" id="fresh"></div>
+      </div>
+      <aside><h2 class="sec">실시간 인기웹툰</h2><div id="ranks"></div></aside>
+    </div>
+  </div>
+</main>
+
+<div id="pop"><div>
+  <p>전도사님, 이상한 웹툰 보지 말고<br>공부 웹툰이나 보세요</p>
+  <a class="btn" href="#work" id="go">공부 웹툰 보기</a><button class="btn gray" id="close">닫기</button>
+</div></div>
+
+<main id="home">
+  <header><a class="wrap" href="#"><b>웹툰</b> 계시록 노트</a></header>
+  <section class="wrap info">
+    <img id="wcover" alt="작품 표지">
+    <div>
+      <h1 id="wtitle"></h1>
+      <div class="meta"><span>박다니엘</span> 편집</div>
+      <p id="wdesc"></p>
+      <a class="btn" id="wfirst">첫회보기</a> <a class="btn alt" id="wother"></a>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="count" id="count"></div>
+    <ul class="list" id="list"></ul>
+  </div>
+</main>
+
+<main id="quiz">
+  <header><a class="wrap" href="#"><b>웹툰</b> 계시록 노트</a></header>
+  <div class="wrap" id="qbody"></div>
+</main>
+
+<main id="adult">
+  <div class="bar"><div class="wrap"><span class="t">계시록 기말고사 만화 (19) · 작가 미상</span><span class="nav"><a href="#">홈</a></span></div></div>
+  <div id="abody"></div>
+</main>
+<div id="lock"><div>
+  <span style="font-size:40px">🔒</span>
+  <p>모든 화 퀴즈를 95점 이상 받으면<br>완전 해금</p>
+  <a class="btn" href="#1">공부 웹툰 정독</a> <a class="btn" href="#quiz">퀴즈 풀기</a> <a class="btn" href="#" style="background:#999">닫기</a>
+</div></div>
+
+<main id="viewer">
+  <div class="bar"><div class="wrap">
+    <span class="t" id="vtitle"></span>
+    <span class="nav"><a id="prev">‹ 이전화</a><a id="vlist" href="#work">목록</a><a id="next">다음화 ›</a></span>
+  </div></div>
+  <div id="content"></div>
+</main>
+
+<script>
+// 화를 추가하려면 images 폴더에 ep6_01.jpg(계시록) / ch13_01.jpg(교회론) 형식으로 넣고 아래 목록에 한 줄 추가하세요.
+const EPISODES = [
+  {title:'일곱 촛대로 푸는 계시록의 비밀', pages:12},
+  {title:'역사를 움직이는 하늘 관제탑', pages:12},
+  {title:'겹쳐 읽으면 안심되는 요한계시록', pages:12},
+  {title:'거꾸로 읽어야 풀리는 요한계시록', pages:12},
+  {title:'새 예루살렘은 건물이 아니라 신부였다', pages:12}
+];
+const CHURCH = [
+  {title:'은혜는 이미 왔는데 교회는 왜 아직일까', pages:12},
+  {title:'크고 화려한 교회는 다 진짜일까?', pages:12},
+  {title:'교회는 누가 세우고 누가 고칠까', pages:12},
+  {title:'평범한 교회가 가장 신비로운 이유', pages:12},
+  {title:'교회 직분은 계급이 아니라 서빙!', pages:12},
+  {title:'세례와 성찬에 찍힌 약속의 도장', pages:12},
+  {title:'아기 세례는 되고 성찬은 안 되는 이유', pages:12},
+  {title:'오늘을 바꾸는 미래의 약속', pages:12},
+  {title:'이미 온 미래와 죽음 너머의 부활', pages:12},
+  {title:'종말의 진짜 표징은 뉴스에 없다', pages:11},
+  {title:'사역자의 자세, 이스라엘 회복과 천년왕국 (딤전 4:11-16 · 롬 11:25-26)', pages:12},
+  {title:'최후 심판, 만유 갱신 (계 20:11-15)', pages:12}
+];
+const SERIES = {
+  rev:{eps:EPISODES, img:'ep', key:n=>n, hash:n=>'#'+n, work:'#work', title:'계시록 기말고사 만화', cover:'images/covers/c00.png',
+       desc:'요한계시록의 다섯 환상, 어떻게 논리적으로 설명할까?<br>신학생 은금성이 선배·동기들과 함께 푸는 요한계시록 기말고사.', other:['#work2','교회론·종말론 만화 보기']},
+  church:{eps:CHURCH, img:'ch', key:n=>'c'+n, hash:n=>'#c'+n, work:'#work2', title:'교회론·종말론 만화', cover:'images/covers/ch.jpg',
+       desc:'교회론과 종말론, 성경구절로 정복한다!<br>신학생 은금성의 교회론·종말론 탈출기: 성구 정복편.', other:['#work','계시록 만화 보기']}
+};
+const $ = id => document.getElementById(id);
+const src = (se,ep,p) => `images/${se.img}${ep}_${String(p).padStart(2,'0')}.jpg`;
+const name = (se,i) => `${i+1}화. ${se.eps[i].title}`;
+
+function showWork(se){
+  $('wcover').src = se.cover;
+  $('wtitle').textContent = se.title;
+  $('wdesc').innerHTML = se.desc;
+  $('wfirst').href = se.hash(1);
+  $('wother').href = se.other[0]; $('wother').textContent = se.other[1];
+  $('count').textContent = `총 ${se.eps.length}화 (완결)`;
+  const sk = se===SERIES.church ? 'c' : 'r';
+  $('list').innerHTML = se.eps.map((e,i) => { const k = sk+(i+1), v = Score.get(k), ok = Score.ok(k);
+    return `<li><a href="${se.hash(i+1)}"><img class="thumb" src="${src(se,i+1,1)}" loading="lazy" alt=""><div><div class="title">${name(se,i)}</div><div class="sub">${e.pages}쪽</div></div></a>
+    <div class="sc"><b>${v==null?'-':v+'점'}</b><span class="bd ${ok?'on':'off'}">${ok?'해금조건 달성':'미달성'}</span><a class="qb" href="#quiz${sk==='c'?'c':''}${i+1}">퀴즈풀기</a></div></li>`}).join('')
+    + `<li style="display:block;padding:16px 0;border:0"><b>전체 해금 진행도</b>${heartBar(Score.pct())}</li>`;
+}
+
+// 홈 화면의 가짜 작품들: [제목, 작가, 그림, 배경색, 소개]
+const F = [
+ ['새벽 라면왕','김야식','🍜','#c62828'],
+ ['설교 중 졸았더니 이세계','박꾸벅','😴','#3949ab'],
+ ['헬라어가 나를 거부한다','이격변화','🤯','#37474f'],
+ ['전도사의 은밀한 낮잠','최이불','🛌','#6a1b9a'],
+ ['축구왕 강전도','공차기','⚽','#2e7d32'],
+ ['과제 마감 5분 전','한벼락','⏰','#e65100'],
+ ['치킨은 거들 뿐','닭다리','🍗','#8d6e63'],
+ ['유튜브 알고리즘의 늪','무한재생','📱','#ad1457'],
+ ['게임 한 판만 더','정새벽','🎮','#1565c0'],
+ ['캠퍼스 고양이 총회','냥집사','🐈','#ec7ba8','학교 고양이들이 총회를 열었다. 안건은 단 하나, 간식.'],
+ ['학식이 사라졌다','배고파','🍱','#4a90c2','점심시간, 식당의 모든 반찬이 자취를 감췄다.'],
+ ['도서관 자리 대전','자리맡음','📚','#7a9a3a','시험 기간, 창가 자리를 둘러싼 처절한 승부.']
+];
+const cover = (f,extra='') => `<div class="cover" style="background:linear-gradient(160deg,${f[3]},#111)"><i>${f[2]}</i><img class="art" src="images/covers/c${String(F.indexOf(f)+1).padStart(2,'0')}.png" alt="" onerror="this.remove()">${extra}</div>`;
+const card = (f,num) => `<div class="card" data-fake>${cover(f,`<strong>${f[0]}</strong>`+(num?`<em>${num}</em>`:''))}<div class="title"><span class="up">UP</span>${f[0]}</div><div class="sub">${f[1]}</div></div>`;
+$('thu').innerHTML = `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span>계시록 기말고사 만화</div><div class="sub">박다니엘</div></a>` + `<a class="card" href="#adult"><div class="cover" data-xthumb style="background-image:url(images/x_thumb.jpg)"><span class="age">19</span><span></span><strong>계시록<br>비키니 과외</strong></div><div class="title"><span class="up">UP</span>계시록 기말고사 만화</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span>교회론·종말론 만화</div><div class="sub">박다니엘</div></a>` + F.slice(0,2).map(f=>card(f)).join('');
+$('hot').innerHTML = F.slice(4,9).map((f,i)=>card(f,i+1)).join('');
+$('fresh').innerHTML = F.slice(9).map(f=>`<div class="card" data-fake>${cover(f)}<div class="title">${f[0]}</div><div class="sub">${f[1]}</div><div class="sub">${f[4]}</div></div>`).join('');
+$('ranks').innerHTML = [7,8,0,5,6].map((k,i)=>`<div class="rank" data-fake>${cover(F[k])}<b>${i+1}</b><div><div class="title">${F[k][0]}</div><div class="sub">${F[k][1]}</div></div></div>`).join('');
+
+const pop = on => $('pop').style.display = on ? 'flex' : 'none';
+addEventListener('click', e => {
+  if(e.target.closest('[data-fake]')) pop(true);
+  else if(e.target.id==='close' || e.target.id==='go' || e.target.id==='pop') pop(false);
+});
+addEventListener('keydown', e => e.key==='Escape' && pop(false));
+
+// 해금 조건: 공개된 공부 웹툰을 끝까지 읽고 + 퀴즈 전부 정답
+const load = k => { try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } };
+const save = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} };
+const read = new Set(load('read')||[]);
+let passed = !!load('passed3');
+const allRead = () => Object.values(SERIES).every(se => se.eps.every((e,i) => read.has(se.key(i+1))));
+const unlocked = () => Score.pct() >= 1;
+
+let watcher;
+function watch(el, fn){
+  watcher = new IntersectionObserver(a => a.some(x=>x.isIntersecting) && fn());
+  watcher.observe(el);
+}
+
+function render(){
+  const m = /^#(c?)(\d+)$/.exec(location.hash);
+  const se = (m && m[1]) || location.hash==='#work2' ? SERIES.church : SERIES.rev;
+  const n = m ? Number(m[2]) : 0;
+  const e = se.eps[n-1];
+  const work = location.hash==='#work' || location.hash==='#work2';
+  const adult = location.hash==='#adult', quiz = /^#quiz(c?\d*)$/.test(location.hash);
+  $('portal').style.display = e||work||adult||quiz ? 'none' : 'block';
+  $('adult').style.display = adult ? 'block' : 'none';
+  $('quiz').style.display = quiz ? 'block' : 'none';
+  $('lock').style.display = 'none';
+  watcher && watcher.disconnect();
+  quizStop();
+  $('home').style.display = work ? 'block' : 'none';
+  pop(false);
+  $('viewer').style.display = e ? 'block' : 'none';
+  window.scrollTo(0,0);
+  if(quiz) showQuiz();
+  if(adult){
+    const says = ['드디어 해금했구나…<br>기다렸어 ♥','조금만 더 내려와 봐','잠깐, 주변에<br>아무도 없지…?','이건 너한테만<br>보여주는 거야','심장 소리<br>여기까지 들려','자, 눈 크게 뜨고…','하나… 둘…'];
+    $('abody').innerHTML = `<div class="xwrap"><canvas id="xreveal"></canvas><p>전체 해금 진행도</p>${heartBar(Score.pct())}<p style="font-size:13px;color:#888">각 화 퀴즈 ${PASS}점 이상이면 조금씩 공개됩니다</p></div>` + (unlocked()
+      ? `<div class="prank">${says.map(t=>`<div class="say">${t}</div>`).join('')}<div class="gotcha">되겠냐??ㅋㅋ<a class="btn" href="#work">공부 웹툰이나 보러 가기</a></div></div>`
+      : `<div class="teaser fade"></div><div id="stop" style="height:10px"></div>`);
+    paintThumbs();
+    if(!unlocked()) watch($('stop'), () => $('lock').style.display='flex');
+  }
+  if(work) showWork(se);
+  if(!e) return;
+  $('vtitle').textContent = name(se,n-1);
+  $('vlist').href = se.work;
+  for(const [id,t] of [['prev',n-1],['next',n+1]]){
+    const a = $(id), ok = t>=1 && t<=se.eps.length;
+    a.classList.toggle('off', !ok);
+    ok ? a.href = se.hash(t) : a.removeAttribute('href');
+  }
+  $('content').innerHTML = `<div class="pages">${Array.from({length:e.pages},(_,i)=>`<img src="${src(se,n,i+1)}" width="1080" height="1920" alt="${n}화 ${i+1}쪽" ${i>1?'loading="lazy"':''}>`).join('')}</div>
+    <div class="end"><p>${n}화 끝</p><a class="btn" href="${n<se.eps.length?se.hash(n+1):se.work}">${n<se.eps.length?'다음화 보기':'목록으로'}</a></div>`;
+  const end = $('content').querySelector('.end');
+  end.insertAdjacentHTML('beforeend',` <a class="btn" href="#quiz${se===SERIES.church?'c':''}${n}">${n}화 해금 퀴즈 풀기</a>`);
+  const at = location.hash;
+  setTimeout(() => location.hash===at && watch(end, () => { read.add(se.key(n)); save('read',[...read]); }), 500);
+}
+addEventListener('hashchange', render);
+</script>
+<script src="assets/confetti.js"></script>
+<script src="assets/bgm.js"></script>
+<script src="quiz.js"></script>
+<script src="quiz_church.js"></script>
+<script src="quiz_game.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="unlock.js"></script>
+<script>render();</script>
+</body>
+</html>

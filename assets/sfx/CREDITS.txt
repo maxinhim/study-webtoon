@@ -1,0 +1,3 @@
+Sound effects: Kenney (www.kenney.nl) - Interface Sounds, Digital Audio, Impact Sounds, Music Jingles - CC0 1.0
+Confetti: canvas-confetti by Kiril Vatev - MIT License
+Fonts: Black Han Sans, Jua (Google Fonts) - SIL Open Font License
