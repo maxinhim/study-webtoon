@@ -141,7 +141,7 @@ const Auth = {
       if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(nickname)) return msg.textContent = '한글·영문·숫자·_ 로 2~12자만 가능해요.';
       msg.textContent = '저장 중…';
       const { error } = await Auth.sb.from('profiles').upsert({user_id:Auth.user.id, nickname});
-      if(error) return msg.textContent = error.code==='23505' ? '이미 사용 중인 닉네임이에요.' : '저장하지 못했어요: ' + error.message;
+      if(error) return msg.textContent = error.code==='23505' ? '이미 사용 중인 닉네임이에요.' : /schema cache|does not exist/.test(error.message) ? '서버에 닉네임 테이블이 아직 없어요. Supabase에서 SQL(supabase_nickname_ranking.sql)을 실행해야 해요.' : '저장하지 못했어요: ' + error.message;
       Auth.profile = {nickname}; Auth.ui(); m.remove(); Rank.load();
     };
   },

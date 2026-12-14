@@ -28,3 +28,6 @@ language sql stable security definer set search_path = public as $$
   limit 10
 $$;
 grant execute on function public.leaderboard() to anon, authenticated;
+
+-- 3) API가 새 테이블/함수를 바로 인식하도록 캐시 갱신
+notify pgrst, 'reload schema';
