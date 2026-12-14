@@ -390,7 +390,8 @@ function render(){
     $('abody').innerHTML = `<div class="xwrap"><canvas id="xreveal"></canvas><p>전체 해금 진행도</p>${heartBar(Score.pct())}<p style="font-size:13px;color:#888">각 화 퀴즈 ${PASS}점 이상이면 조금씩 공개됩니다</p></div><section id="sq"></section>` + (unlocked()
       ? `<div class="prank">${says.map(t=>`<div class="say">${t}</div>`).join('')}<div class="gotcha">되겠냐??ㅋㅋ<a class="btn" href="#work">공부 웹툰이나 보러 가기</a></div></div>`
       : `<div class="teaser fade"></div><div id="stop" style="height:10px"></div>`);
-    paintThumbs(); typeof SpeedQuiz!=='undefined' && SpeedQuiz.mount($('sq'));
+    paintThumbs(); if(typeof SpeedQuiz!=='undefined'){ const sq = $('sq'); sq.innerHTML = '<button class="sq-bonus" type="button"><small>★ 막대 한 칸씩 걷어내기 ★</small>BONUS!! 스피드 퀴즈 풀기</button>';
+      sq.firstChild.onclick = () => { SFX.click(); SpeedQuiz.mount(sq); sq.scrollIntoView({behavior:'smooth',block:'start'}); }; }
     if(!unlocked()) watch($('stop'), () => $('lock').style.display='flex');
   }
   if(work) showWork(se);

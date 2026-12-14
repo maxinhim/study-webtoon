@@ -221,3 +221,9 @@
 .sq-feed .yes{color:#ffe259}.sq-feed .no{color:#ff8a80}
 .sq-start{border:0;cursor:pointer;font:inherit;font-size:20px;padding:14px 26px;margin-top:14px;animation:glow 1s infinite alternate}
 .sq [hidden]{display:none!important}
+
+.sq-bonus{display:block;width:100%;border:0;cursor:pointer;font:400 30px/1.2 'Black Han Sans',sans-serif;color:#3b1d5c;padding:16px 10px;border-radius:20px;background:linear-gradient(90deg,#ffe259,#ffa751,#ff6fa5,#ffe259);background-size:300% 100%;box-shadow:0 8px 0 #7a3b00,0 0 28px #ffe259aa;animation:bonusbg 2.5s linear infinite,bonusbeat .9s ease-in-out infinite}
+.sq-bonus small{display:block;font:400 14px Jua,sans-serif;margin-bottom:4px}
+.sq-bonus:active{transform:translateY(5px);box-shadow:0 3px 0 #7a3b00}
+@keyframes bonusbg{to{background-position:300% 0}}
+@keyframes bonusbeat{50%{scale:1.04}}
