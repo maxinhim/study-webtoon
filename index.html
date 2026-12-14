@@ -164,7 +164,13 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 #viewer{display:none;background:#1b1b1b;min-height:100vh}
 .bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;z-index:2}
 .bar .wrap{height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
-.bar .wrap:has(#vtitle){min-height:64px;height:auto;padding-top:8px;padding-bottom:8px}
+.bar .wrap:has(#vtitle){display:grid;grid-template-columns:1fr auto 1fr;min-height:64px;height:auto;padding-top:8px;padding-bottom:8px}
+.vleft{min-width:0}
+.vs{display:block;font-size:13px;font-weight:700;color:#00a84d;margin-bottom:3px}
+.vs:hover{text-decoration:underline}
+.vlogo{font-size:19px;font-weight:900;white-space:nowrap}
+.vlogo b{color:#00dc64}
+.bar .nav{justify-self:end}
 #vtitle{display:flex;align-items:center;gap:10px;min-width:0;font-size:20px;line-height:1.3;font-weight:800}
 #vtitle .vn{flex:none;background:#00dc64;color:#fff;border-radius:6px;padding:3px 10px;font-size:20px;font-weight:900}
 #vtitle .vt{min-width:0}
@@ -180,6 +186,8 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 @media(max-width:520px){
  .info img{width:100px;height:134px}.info h1{font-size:18px}
  .thumb{width:90px;height:60px}
+ .bar .wrap:has(#vtitle){grid-template-columns:1fr auto;grid-template-areas:'logo logo' 'left nav'}
+ .vlogo{grid-area:logo;justify-self:center;font-size:16px}.vleft{grid-area:left}.bar .nav{grid-area:nav}
  #vtitle{font-size:15px}#vtitle .vn{font-size:15px;padding:2px 7px}
 }
 </style>
@@ -249,7 +257,8 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 
 <main id="viewer">
   <div class="bar"><div class="wrap">
-    <span class="t" id="vtitle"></span>
+    <div class="vleft"><a id="vseries" class="vs"></a><span class="t" id="vtitle"></span></div>
+    <a class="vlogo" href="#"><b>웹툰</b> 81th종말</a>
     <span class="nav"><a id="prev">‹ 이전화</a><a id="vlist" href="#work">목록</a><a id="next">다음화 ›</a></span>
   </div></div>
   <div id="content"></div>
@@ -385,7 +394,7 @@ function render(){
   if(work) showWork(se);
   if(!e) return;
   $('vtitle').innerHTML = `<b class="vn">${n}화</b><span class="vt"></span>`; $('vtitle').querySelector('.vt').textContent = e.title;
-  $('vlist').href = se.work;
+  $('vlist').href = se.work; $('vseries').href = se.work; $('vseries').textContent = se.title;
   for(const [id,t] of [['prev',n-1],['next',n+1]]){
     const a = $(id), ok = t>=1 && t<=se.eps.length;
     a.classList.toggle('off', !ok);
