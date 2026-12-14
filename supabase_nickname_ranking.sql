@@ -8,6 +8,8 @@ create table if not exists public.profiles (
 );
 create unique index if not exists profiles_nickname_lower on public.profiles (lower(nickname));
 alter table public.profiles enable row level security;
+-- 로그인한 회원이 자기 닉네임을 읽고 쓸 수 있도록 테이블 권한 부여 (없으면 'permission denied for table profiles')
+grant select, insert, update on public.profiles to authenticated;
 
 drop policy if exists "profiles_select_own" on public.profiles;
 drop policy if exists "profiles_insert_own" on public.profiles;
