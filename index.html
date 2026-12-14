@@ -225,7 +225,7 @@ h2.sec{font-size:21px;margin:36px 0 16px}
     <img id="wcover" alt="작품 표지">
     <div>
       <h1 id="wtitle"></h1>
-      <div class="meta"><span>작가 미상</span></div>
+      <div class="meta"><span>아나겸</span></div>
       <p id="wdesc"></p>
       <a class="btn" id="wfirst">첫회보기</a> <a class="btn alt" id="wother"></a>
     </div>
@@ -333,7 +333,7 @@ const F = [
 ];
 const cover = (f,extra='') => `<div class="cover" style="background:linear-gradient(160deg,${f[3]},#111)"><i>${f[2]}</i><img class="art" src="images/covers/c${String(F.indexOf(f)+1).padStart(2,'0')}.png" alt="" onerror="this.remove()">${extra}</div>`;
 const card = (f,num) => `<div class="card" data-fake>${cover(f,`<strong>${f[0]}</strong>`+(num?`<em>${num}</em>`:''))}<div class="title"><span class="up">UP</span>${f[0]}</div><div class="sub">${f[1]}</div></div>`;
-$('thu').innerHTML = `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><b class="ssn">시즌 1.</b><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 1.</b> 교회론·종말론 만화</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#adult"><div class="cover" data-xthumb style="background-image:url(images/x_thumb.jpg)"><span class="age">19</span><span></span><strong>두근두근<br>선배와 함께</strong></div><div class="title"><span class="up">UP</span>두근두근 선배와 함께</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><b class="ssn">시즌 2.</b><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 2.</b> 계시록 기말고사 만화</div><div class="sub">작가 미상</div></a>` + F.slice(0,2).map(f=>card(f)).join('');
+$('thu').innerHTML = `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><b class="ssn">시즌 1.</b><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 1.</b> 교회론·종말론 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#adult"><div class="cover" data-xthumb style="background-image:url(images/x_thumb.jpg)"><span class="age">19</span><span></span><strong>두근두근<br>선배와 함께</strong></div><div class="title"><span class="up">UP</span>두근두근 선배와 함께</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><b class="ssn">시즌 2.</b><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 2.</b> 계시록 기말고사 만화</div><div class="sub">아나겸</div></a>` + F.slice(0,2).map(f=>card(f)).join('');
 $('hot').innerHTML = F.slice(4,9).map((f,i)=>card(f,i+1)).join('');
 $('fresh').innerHTML = F.slice(9).map(f=>`<div class="card" data-fake>${cover(f)}<div class="title">${f[0]}</div><div class="sub">${f[1]}</div><div class="sub">${f[4]}</div></div>`).join('');
 $('ranks').innerHTML = [7,8,0,5,6].map((k,i)=>`<div class="rank" data-fake>${cover(F[k])}<b>${i+1}</b><div><div class="title">${F[k][0]}</div><div class="sub">${F[k][1]}</div></div></div>`).join('');
