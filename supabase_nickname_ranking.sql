@@ -31,5 +31,15 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.leaderboard() to anon, authenticated;
 
+-- 닉네임 중복 확인 (입력하는 동안 바로 알려 주기 위함. 내 현재 닉네임은 중복으로 보지 않음)
+create or replace function public.nickname_taken(n text)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.profiles
+                where lower(nickname) = lower(n)
+                  and user_id <> coalesce(auth.uid(), '00000000-0000-0000-0000-000000000000'::uuid))
+$$;
+grant execute on function public.nickname_taken(text) to authenticated;
+
 -- 3) API가 새 테이블/함수를 바로 인식하도록 캐시 갱신
 notify pgrst, 'reload schema';

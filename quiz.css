@@ -240,3 +240,6 @@
 .rk em{font-style:normal;width:38px;text-align:right;font-weight:800;color:#ff1f6b;font-size:13px}
 .rk.me{background:#fff4f8;border-radius:8px;margin:0 -6px;padding-left:6px;padding-right:6px}
 .rk-empty{color:#999;font-size:13px;padding:14px 0;text-align:center}
+.au-msg.bad{color:#e5002d;font-weight:700}
+.au-msg.good{color:#00a84d;font-weight:700}
+.au-form .btn:disabled{background:#ccc;cursor:not-allowed}

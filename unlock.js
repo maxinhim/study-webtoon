@@ -136,12 +136,22 @@ const Auth = {
     document.body.append(m);
     const f = m.querySelector('form'), msg = m.querySelector('.au-msg'); f.n.focus();
     if(!force) m.querySelector('[data-x]').onclick = () => m.remove();
+    const OK = /^[가-힣A-Za-z0-9_]{2,12}$/, saveBtn = f.querySelector('.btn'); let taken = false, timer, seq = 0;
+    const dup = () => { taken = true; saveBtn.disabled = true; msg.className = 'au-msg bad'; msg.textContent = '⚠ 이미 사용 중인 닉네임이에요. 다른 닉네임을 입력해 주세요.'; };
+    f.n.oninput = () => {      // 입력하는 동안 중복 확인 (서버 함수가 아직 없으면 저장할 때 확인)
+      clearTimeout(timer); taken = false; saveBtn.disabled = false; msg.className = 'au-msg'; msg.textContent = ''; const v = f.n.value.trim(), my = ++seq;
+      if(!OK.test(v)) return;
+      timer = setTimeout(async () => { const { data, error } = await Auth.sb.rpc('nickname_taken', {n:v});
+        if(my === seq && !error && data === true) dup(); else if(my === seq && !error){ msg.className = 'au-msg good'; msg.textContent = '✓ 사용할 수 있는 닉네임이에요.'; } }, 350);
+    };
     f.onsubmit = async e => {
       e.preventDefault(); const nickname = f.n.value.trim();
-      if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(nickname)) return msg.textContent = '한글·영문·숫자·_ 로 2~12자만 가능해요.';
-      msg.textContent = '저장 중…';
+      if(taken) return dup();
+      if(!OK.test(nickname)) return msg.textContent = '한글·영문·숫자·_ 로 2~12자만 가능해요.';
+      msg.className = 'au-msg'; msg.textContent = '저장 중…';
       const { error } = await Auth.sb.from('profiles').upsert({user_id:Auth.user.id, nickname});
-      if(error) return msg.textContent = error.code==='23505' ? '이미 사용 중인 닉네임이에요.' : /schema cache|does not exist/.test(error.message) ? '서버에 닉네임 테이블이 아직 없어요. Supabase에서 SQL(supabase_nickname_ranking.sql)을 실행해야 해요.' : '저장하지 못했어요: ' + error.message;
+      if(error && error.code==='23505') return dup();
+      if(error) return msg.textContent = /schema cache|does not exist/.test(error.message) ? '서버에 닉네임 테이블이 아직 없어요. Supabase에서 SQL(supabase_nickname_ranking.sql)을 실행해야 해요.' : '저장하지 못했어요: ' + error.message;
       Auth.profile = {nickname}; Auth.ui(); m.remove(); Rank.load();
     };
   },
