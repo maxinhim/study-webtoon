@@ -63,30 +63,26 @@ function pixelize(img, w){ const go = () => { if(img.dataset.px) return; const c
   img.dataset.px = 1; img.src = c.toDataURL(); };
   img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, {once:true}); }
 function buildArena(i, L){
-  $('qbody').innerHTML = `<div id="arena" class="arena">
-    <div class="ar-world has-bg" id="arWorld">
-      <div class="ar-roof"><i></i><i></i><i></i><i></i></div>
-      <div class="ar-board"><small>선지서 아레나 · 기말 리그 ${i+1}라운드</small><b>은금성 <em>VS</em> 정반석</b><span>${S.stages[i].title}</span></div>
-      <div class="ar-stands"><div class="ar-crowd"></div><div class="ar-banner l">금성 화이팅!</div><div class="ar-banner r">반석 사랑해 ♥</div></div>
-      <div class="ar-field">
-        <div class="ar-lines"></div><div class="ar-emblem">📖</div>
-        <div class="ar-pad foe"></div><div class="ar-pad me"></div>
-        <div class="ar-mon foe sprite" id="foe"><img src="${SPR.foe}" alt="정반석"></div>
-        <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
-        <div class="ar-card foe"><b>정반석</b><small>:L${i+1}</small>${hpBar('foehp',1)}</div>
-        <div class="ar-card me"><b>은금성</b><small>:L${L.lv}</small>${hpBar('mehp',1)}<span id="hearts">${L.hp*10}/ ${L.hp*10}</span><div class="ar-xp"><i id="clock2"></i></div></div>
-      </div>
+  // 경기장 그림 한 장(세로)을 무대로 쓰고, 캐릭터는 그림 속 원형 무대 위 좌표(%)에 세움
+  $('qbody').innerHTML = `<div id="arena" class="arena v6">
+    <div class="ar-blur"></div>
+    <div class="ar-stage" id="arWorld">
+      <div class="ar-board"><small>선지서 아레나 · ${i+1}라운드</small><b>은금성 <em>VS</em> 정반석</b><span>${S.stages[i].title}</span></div>
+      <i class="ar-shadow foe"></i><i class="ar-shadow me"></i>
+      <div class="ar-mon foe sprite" id="foe"><img src="${SPR.foe}" alt="정반석"></div>
+      <div class="ar-girl" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
+      <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
     </div>
     <div class="ar-flashes" id="arFlashes"></div>
+    <div class="ar-card foe"><b>정반석</b><small>:L${i+1}</small>${hpBar('foehp',1)}</div>
+    <div class="ar-card me"><b>은금성</b><small>:L${L.lv}</small>${hpBar('mehp',1)}<span id="hearts">${L.hp*10}/ ${L.hp*10}</span><div class="ar-xp"><i id="clock2"></i></div></div>
     <div class="ar-top"><span>점수 <b id="score">0</b></span><span id="arTurn">1 / ${G.qs.length}턴</span><button data-menu>도망치기 ✕</button></div>
-    <div class="ar-girl" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
     <div class="ar-bubble" id="arBubble"><p class="ar-log">관중석이 술렁인다…</p></div>
     <div class="ar-dlg" id="arDlg"><p class="ar-log me">은금성: "서연 선배, 보고 계시죠…"</p></div>
   </div>`;
-  document.querySelectorAll('.ar-mon img').forEach(im => pixelize(im, 200));
+  document.querySelectorAll('.ar-mon img').forEach(im => pixelize(im, 160));
   const fl = $('arFlashes'); for(let k=0;k<14;k++){ const s = document.createElement('i'); s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*45}%;animation-delay:${Math.random()*3}s`; fl.append(s); }
 }
-
 function arSay(lines, after){
   // 대화창에 한 줄씩 타자 치듯 출력 (레트로 RPG 느낌)
   const box = $('arBubble'); if(!box) return; let n = 0;
@@ -103,7 +99,7 @@ function arIntro(i, L){
   $('arWorld').classList.add('intro');
   setTimeout(()=>{ $('arena') && $('arena').classList.add('ready');
     if(!snd.mute && snd.bgm!==false && snd.vol){ BGM.song('battle'); BGM.start(snd.vol); }
-    fx2('flare_01','#foe',{size:420,color:'#ffe259',to:2,dur:700}); fx2('circle_02','#foe',{size:240,color:'#8fd3ff',to:2.2,dur:700,delay:100});
+    fx2('flare_01','#foe',{size:300,color:'#ffe259',to:2,dur:700}); fx2('circle_02','#foe',{size:180,color:'#8fd3ff',to:2.2,dur:700,delay:100});
     ks('threeTone1',.7);
     arSay([`정반석이 승부를 걸어 왔다!`, `은금성 Lv.${L.lv}  ${L.perks}`, `가라, 은금성!`], ()=>ask());
   }, 3300);

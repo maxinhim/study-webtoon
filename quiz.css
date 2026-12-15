@@ -511,3 +511,73 @@
 }
 @media(min-width:561px){.ar-girl{top:36vh;width:min(20vw,22vh,220px)}}
 @media(max-width:560px){.ar-card.foe{top:0}.ar-bubble{top:15vh}}
+
+/* ---------- v6: 경기장 전체가 보이게 (그림 한 장 = 무대) ---------- */
+.arena.v6{--sw:calc(100vh*1080/1824)}
+.arena.v6 .ar-blur{position:absolute;inset:-30px;background:url(images/covers/arena.jpg) center 70%/cover;filter:blur(18px) brightness(.45)}
+.arena.v6 .ar-stage{position:absolute;top:0;left:50%;height:100vh;width:var(--sw);translate:-50% 0;background:url(images/covers/arena.jpg) center/100% 100% no-repeat;box-shadow:0 0 60px #000;transform-origin:50% 10%}
+.arena.v6 .ar-stage.intro{animation:camDown6 3.2s cubic-bezier(.5,0,.25,1) both}
+@keyframes camDown6{0%{transform:scale(2.4) translateY(4%)}30%{transform:scale(2.2) translateY(4%)}100%{transform:none}}
+/* 그림 속 전광판에 대진표 */
+.arena.v6 .ar-board{position:absolute;left:33%;right:33%;top:9.5%;height:13%;width:auto;translate:none;padding:2% 3%;background:#06101ce6;border:0;outline:0;border-radius:2px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 0 30px #3cf6}
+.arena.v6 .ar-board b{font-size:clamp(14px,2.6vh,26px)}
+.arena.v6 .ar-board small,.arena.v6 .ar-board span{font-size:clamp(8px,1.2vh,12px);letter-spacing:0}
+/* 원형 무대 위 캐릭터 */
+.arena.v6 .ar-mon{position:absolute;inset:auto;width:auto;height:auto;aspect-ratio:auto}
+.arena.v6 .ar-mon img{display:block;width:100%;height:auto}
+.arena.v6 .ar-mon.foe{left:60%;width:22%;bottom:34%;z-index:2}
+.arena.v6 .ar-mon.me{left:2%;width:46%;bottom:6%;z-index:4}
+.arena.v6 .ar-shadow{position:absolute;border-radius:50%;background:radial-gradient(#0008,#0000 70%)}
+.arena.v6 .ar-shadow.foe{left:57%;width:28%;bottom:32.5%;height:4%}
+.arena.v6 .ar-shadow.me{left:8%;width:40%;bottom:12%;height:5%}
+.arena.v6 .ar-girl{left:50%;top:auto;bottom:36%;width:17%;translate:-50% 0;z-index:3}
+.arena.v6 .ar-girl img{border-width:3px;outline-width:3px;box-shadow:0 0 0 5px #ff6fa555,0 0 26px 6px #ff9ec4aa}
+.arena.v6 .ar-gname{font-size:11px;padding:2px 8px;margin-top:-10px}
+.arena.v6 .ar-gsay{right:auto;left:50%;translate:-50% 0;top:auto;bottom:calc(100% + 10px);max-width:calc(var(--sw)*.55);font-size:13px}
+.arena.v6 .ar-gsay::after{left:50%;top:100%;translate:-50% 0;border:8px solid #0000;border-top:11px solid #ff3f8a}
+.arena.v6 .ar-gsay p{display:none}
+/* 기본(세로 화면): UI를 무대 위에 겹침 */
+.arena.v6 .ar-card{position:absolute;z-index:6}
+.arena.v6 .ar-card.foe{top:6vh;left:3vw;right:auto;bottom:auto}
+.arena.v6 .ar-card.me{right:3vw;left:auto;top:auto;bottom:calc(min(40vh,340px) + 3vh)}
+.arena.v6 .ar-bubble{top:15vh;left:3vw;right:3vw}
+.arena.v6 .ar-bubble::after{right:22%;top:100%;border:14px solid #0000;border-top:26px solid #1a1a1a;border-bottom:0}
+.arena.v6 .ar-bubble::before{right:calc(22% + 5px);top:calc(100% - 7px);border:9px solid #0000;border-top:18px solid #fff;border-bottom:0}
+.arena.v6 .ar-dlg{left:2vw;right:2vw;bottom:2vh}
+.arena.v6 .ar-dlg::after,.arena.v6 .ar-dlg::before{display:none}
+.arena.v6 .m-only{display:block}
+/* 넓은 가로 화면: 무대 양옆 빈 공간에 UI 배치 */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  .arena.v6 .ar-card.foe{left:calc(50% + var(--sw)/2 + 24px);top:7vh;right:auto}
+  .arena.v6 .ar-bubble{left:calc(50% + var(--sw)/2 + 24px);right:2vw;top:20vh}
+  .arena.v6 .ar-bubble::after{left:-30px;right:auto;top:30px;border:16px solid #0000;border-right:30px solid #1a1a1a;border-left:0}
+  .arena.v6 .ar-bubble::before{left:-19px;right:auto;top:35px;border:11px solid #0000;border-right:21px solid #fff;border-left:0}
+  .arena.v6 .ar-card.me{right:calc(50% + var(--sw)/2 + 24px);left:auto;top:7vh;bottom:auto}
+  .arena.v6 .ar-dlg{right:calc(50% + var(--sw)/2 + 24px);left:2vw;bottom:6vh;max-height:70vh}
+  .arena.v6 .ar-dlg::after{display:block;left:100%;right:auto;bottom:30%;border:16px solid #0000;border-left:30px solid #1a1a1a;border-right:0}
+  .arena.v6 .ar-dlg::before{display:block;left:calc(100% - 1px);right:auto;bottom:calc(30% + 5px);border:11px solid #0000;border-left:21px solid #fff;border-right:0}
+  .arena.v6 .ar-row{flex-direction:column}.arena.v6 .ar-info{width:auto}
+  .arena.v6 .ar-opts{grid-template-columns:1fr}
+  .arena.v6 .m-only{display:block}
+  .arena.v6 .ar-gsay p{display:block}
+}
+/* 세로 화면(휴대폰): 경기장 그림을 화면 너비에 맞춰 통째로 보이게 */
+@media not ((min-aspect-ratio:5/4) and (min-width:900px)){
+  .arena.v6{--sw:100vw}
+  .arena.v6 .ar-stage{height:calc(100vw*1824/1080);top:max(0px,calc(69vh - 100vw*1824/1080*.80))}
+  .arena.v6 .ar-mon.foe{left:58%;width:24%;bottom:36%}
+  .arena.v6 .ar-shadow.foe{left:56%;width:28%;bottom:35%}
+  .arena.v6 .ar-mon.me{left:0;width:34%;bottom:19%}
+  .arena.v6 .ar-shadow.me{left:4%;width:30%;bottom:20%}
+  .arena.v6 .ar-girl{width:22%;bottom:40%}
+  .arena.v6 .ar-card{transform:scale(.78);z-index:6}
+  .arena.v6 .ar-card.foe{top:6.5vh;left:0;transform-origin:0 0}
+  .arena.v6 .ar-card.me{top:6.5vh;right:0;bottom:auto;transform-origin:100% 0}
+  .arena.v6 .ar-bubble{top:17vh}
+}
+@media not ((min-aspect-ratio:5/4) and (min-width:900px)){
+  .arena.v6 .ar-gsay{left:auto;right:calc(100% + 10px);bottom:30%;translate:none;max-width:40vw;width:max-content}
+  .arena.v6 .ar-gsay::after{left:100%;top:50%;translate:0 -50%;border:8px solid #0000;border-left:12px solid #ff3f8a;border-right:0}
+}
+.arena.v6 .ar-card{background:#fbf7ecf2!important;border:3px solid #1a1a1a!important;border-radius:10px!important;padding:6px 12px 8px;box-shadow:0 4px 0 #0006!important}
+@media not ((min-aspect-ratio:5/4) and (min-width:900px)){.arena.v6 .ar-gsay{max-width:34vw}}
