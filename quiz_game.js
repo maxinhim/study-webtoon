@@ -94,6 +94,7 @@ function runClock(){
     if(!G || G.lock) return;
     G.time -= 0.1;
     const c = $('clock'); if(c){ c.style.width = G.time/G.max*100+'%'; c.classList.toggle('low',G.time<6) }
+    const c2 = $('clock2'); if(c2) c2.style.width = G.time/G.max*100+'%';
     if(G.time<6 && Math.abs(G.time-Math.round(G.time))<0.05) SFX.tick();
     if(G.time<=0) answer(false,'시간 초과!');
   },100);

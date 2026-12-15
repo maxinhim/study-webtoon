@@ -362,3 +362,70 @@
 .ar-mon.sprite{aspect-ratio:auto}
 .ar-mon.sprite img{border:0;border-radius:0;background:none;box-shadow:none;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 0 #0003)}
 .ar-mon.me.sprite{left:3%;top:auto;bottom:calc(100% - 56% - min(9vw,56px));width:min(62vw,54vh,440px);height:min(62vw,54vh,440px);z-index:1}
+
+/* ---------- 레트로 휴대용 게임기 배틀 UI ---------- */
+@font-face{font-family:Galmuri11;src:url(assets/fonts/Galmuri11.woff2) format('woff2')}
+@font-face{font-family:Galmuri11;font-weight:700;src:url(assets/fonts/Galmuri11-Bold.woff2) format('woff2')}
+.arena{font-family:Galmuri11,'Malgun Gothic',monospace;-webkit-font-smoothing:none}
+.arena .ar-mon img,.arena .ar-vip img{image-rendering:pixelated}
+/* 경기장 바닥: 밝고 단순하게 */
+.ar-field{background:#f8f8e8;border-top:6px solid #1a1a1a}
+.ar-lines,.ar-emblem{display:none}
+.ar-pad{background:none;border:0;box-shadow:none;border-radius:50%}
+.ar-pad::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(90deg,#c8c8a8 0 6px,#0000 6px 12px);border:4px solid #1a1a1a;clip-path:inset(0 0 45% 0)}
+.ar-pad::after{content:'';position:absolute;inset:0;border-radius:50%;border:4px solid #1a1a1a;clip-path:inset(55% 0 0 0)}
+.ar-mon img{border:4px solid #1a1a1a;box-shadow:none;border-radius:8px}
+/* 이름 :레벨 + ㄴ자 HP 틀 */
+.ar-card{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-width:min(56vw,300px);padding:0 14px 10px 10px;font-size:16px}
+.ar-card b,.ar-card small{font:700 clamp(18px,2.6vw,24px)/1.2 Galmuri11,monospace!important;color:#1a1a1a!important;margin:0!important}
+.ar-card.foe{border-left:5px solid #1a1a1a!important;border-bottom:5px solid #1a1a1a!important;border-bottom-left-radius:4px!important}
+.ar-card.foe::after{content:'';position:absolute;right:-12px;bottom:-5px;border:10px solid #0000;border-left:14px solid #1a1a1a;border-bottom:0;height:0}
+.ar-card.me{border-right:5px solid #1a1a1a!important;border-bottom:5px solid #1a1a1a!important;padding:0 12px 8px 14px}
+.ar-card.me::after{content:'';position:absolute;left:-12px;bottom:-5px;border:10px solid #0000;border-right:14px solid #1a1a1a;border-bottom:0;height:0}
+.ar-hp{gap:4px}
+.ar-hp small{font:700 13px/1 Galmuri11!important;color:#f0c000!important;background:#1a1a1a!important;padding:2px 4px;border-radius:2px}
+.ar-hp div{height:8px;border:3px solid #1a1a1a;border-radius:0 6px 6px 0;background:#fff}
+.ar-card #hearts{font:700 clamp(20px,3vw,26px) Galmuri11,monospace!important;letter-spacing:2px}
+.ar-xp{height:5px;margin-top:4px;background:#ddd;border:0}.ar-xp i{display:block;height:100%;width:100%;background:#2f80ed}
+/* 아래 대화창: 흰 바탕 + 이중 검은 테 */
+.ar-dlg{background:#fff;border:0;outline:0;border-radius:0;box-shadow:none;padding:6px;width:min(98vw,820px)}
+.ar-msg,.ar-opts,.ar-info,.ar-say{border:4px double #1a1a1a;border-width:6px;border-radius:12px;padding:10px 14px;background:#fff}
+.ar-msg h3{font:700 clamp(16px,2.3vw,20px)/1.5 Galmuri11!important;margin-top:4px}
+.ar-log{font-size:15px}
+.ar-row{display:flex;gap:6px;margin-top:6px;align-items:stretch}
+.ar-row .ar-opts{flex:1;margin:0}
+.ar-info{width:min(30vw,190px);flex:none;font-size:16px;line-height:1.5}
+.ar-info b{display:block;text-align:right;font-size:20px;letter-spacing:2px}
+.ar-info .r{text-align:right}
+.ar-info .timer{margin-top:6px;height:6px;border:0;border-radius:0;background:#ddd}
+.ar-info .timer i{background:#2f80ed}
+.ar-opts .wt-opt{font:16px/1.4 Galmuri11,monospace;padding:4px 6px 4px 22px;border-radius:0}
+.ar-opts .wt-opt kbd{display:none}
+.ar-opts .wt-opt::before{content:'▶';font-size:14px}
+.ar-opts .wt-opt:hover,.ar-opts .wt-opt.sel{background:none}
+.ar-opts .wt-opt.right{background:#d8f5d8}.ar-opts .wt-opt.wrong{background:#f8d0d0}
+.ar-opts .wt-ox .wt-opt{font:700 30px Galmuri11}
+.ar-opts .wt-type input{font:18px Galmuri11;border:4px solid #1a1a1a;border-radius:0}
+.ar-opts .wt-type .wt-opt{background:#1a1a1a;color:#fff;padding:6px 14px}
+.ar-say{margin-top:6px}.ar-say img{border-radius:0;border:3px solid #1a1a1a;image-rendering:pixelated}
+.ar-next{font:700 16px Galmuri11;border-radius:0;box-shadow:none;background:#1a1a1a}
+.ar-next.ghost{background:#fff}
+.ar-dmg{font:700 30px Galmuri11}
+.ar-top{font-family:Galmuri11}
+.ar-end .grade{font-family:Galmuri11;font-weight:700;border-radius:0}
+.ar-end img{border-radius:0;image-rendering:pixelated}
+@media(max-width:560px){.ar-row{flex-direction:column}.ar-info{width:auto;display:flex;gap:10px;align-items:center}.ar-info b{order:2;margin-left:auto}.ar-info .timer{flex:1}.ar-info p{display:none}}
+/* 생성 이미지 적용: 경기장 배경 + 전신 캐릭터 */
+.ar-world.has-bg{background:#1b1730 url(images/covers/arena.jpg) center bottom/cover no-repeat}
+.ar-world.has-bg .ar-roof,.ar-world.has-bg .ar-stands{display:none}
+.ar-world.has-bg .ar-field{background:none;border:0}
+.ar-world.has-bg .ar-pad::before{background:#ffffff55}
+.ar-world.has-bg .ar-board{top:13vh;width:min(70vw,460px)}
+.ar-mon.foe.sprite{right:calc(6% + min(40vw,260px)/2 - min(36vw,36vh,260px)/2);top:auto;bottom:calc(100% - 24% - min(5vw,30px));width:min(36vw,36vh,260px);height:min(36vw,36vh,260px)}
+.ar-mon.foe.ko img{animation:none;transform:none}
+.ar-vip img,.ar-say img,.ar-end img{object-position:50% 12%}
+.ar-end img{background:#fff}
+.ar-world.has-bg .ar-card{background:#fffffff0!important;padding-top:6px}
+.ar-mon.foe.sprite{width:min(44vw,44vh,320px);height:min(44vw,44vh,320px);right:calc(6% + min(40vw,260px)/2 - min(44vw,44vh,320px)/2)}
+.ar-world.has-bg .ar-pad.foe{top:32%}
+.ar-world.has-bg .ar-mon.foe.sprite{width:min(44vw,36vh,320px);height:min(44vw,36vh,320px);right:calc(6% + min(40vw,260px)/2 - min(44vw,36vh,320px)/2);bottom:calc(100% - 32% - min(5vw,30px))}
