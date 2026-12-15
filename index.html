@@ -238,7 +238,7 @@ h2.sec{font-size:21px;margin:36px 0 16px}
       <p id="wdesc"></p>
       <a class="btn" id="wfirst">첫회보기</a> <a class="btn alt" id="wother"></a>
     </div>
-    <div class="intro">
+    <div class="intro" id="intro">
       <button class="ithumb" id="introThumb" aria-label="인트로 영상 재생"><img src="assets/video/webtoonclip.jpg" alt="인트로 영상 썸네일"><i>▶</i><span>1:06</span></button>
       <button class="btn" id="introBtn">▶ 인트로 영상 보기</button>
     </div>
@@ -328,6 +328,7 @@ function showWork(se){
   $('wtitle').textContent = se.title;
   $('wdesc').innerHTML = se.desc;
   $('wfirst').href = se.hash(1);
+  $('intro').style.display = se.sk==='s' ? '' : 'none';
   $('wother').href = se.other[0]; $('wother').textContent = se.other[1];
   $('count').textContent = `총 ${se.eps.length}화 (완결)`;
   const sk = se.sk;
