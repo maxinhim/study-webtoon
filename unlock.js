@@ -36,6 +36,28 @@ const Rank = {
   }
 };
 
+// ---------- 화별 조회수 (Supabase ep_views) ----------
+const Views = {
+  map:{}, ok:false,
+  fmt(k){ return Views.ok ? '조회 '+Number(Views.map[k]||0).toLocaleString() : ''; },
+  paint(){ document.querySelectorAll('[data-vw]').forEach(el => el.textContent = Views.fmt(el.dataset.vw)); },
+  async load(){
+    if(!Auth.sb) return;
+    const { data, error } = await Auth.sb.from('ep_views').select('ep,views');
+    if(error) return console.warn('ep_views', error.message);
+    Views.ok = true; Views.map = Object.fromEntries((data||[]).map(r => [r.ep, r.views])); Views.paint();
+  },
+  // 같은 탭(세션)에서 같은 화는 한 번만 셉니다 (새로고침으로 부풀지 않게)
+  hit(k){
+    if(!Auth.sb || !Auth.user) return;
+    const sk = 'vw_'+k; if(sessionStorage.getItem(sk)) return Views.load();
+    Auth.sb.rpc('hit_view', {e:k}).then(({data, error}) => {
+      if(error) return console.warn('hit_view', error.message);
+      sessionStorage.setItem(sk, 1); Views.ok = true; Views.map[k] = data; Views.paint();
+    });
+  }
+};
+
 // ---------- 로그인 (Supabase) ----------
 const Auth = {
   sb: null, user: null, ready: false, profile: null, noProfiles: false,
