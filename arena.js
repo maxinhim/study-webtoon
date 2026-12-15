@@ -21,6 +21,23 @@ function heroLv(){
       '시즌 1 해금 보너스: HP 4칸 · 제한시간 +5초 · 치명타 20%',
       '시즌 1·2 해금 보너스: HP 5칸 · 제한시간 +10초 · 치명타 35%'][lv-1]};
 }
+// ---------- Kenney CC0 이펙트·효과음 ----------
+const KS = {}; ['impactPunch_heavy_000','impactPunch_medium_001','impactMetal_heavy_002','impactBell_heavy_000','zapThreeToneUp','phaserDown3','lowDown','laser4','powerUp2','threeTone1','select_001','confirmation_001','error_004','click_002']
+  .forEach(n => { const a = new Audio(`assets/sfx/kenney/${n}.ogg`); a.preload = 'auto'; KS[n] = a; });
+function ks(n, vol=1, delay=0){ if(snd.mute || !snd.vol || !KS[n]) return; setTimeout(()=>{ const a = KS[n].cloneNode(); a.volume = Math.min(1, snd.vol*vol); a.play().catch(()=>{}); }, delay); }
+// fx(이미지, 대상, {크기, 색, 시간, 회전, 이동}) : 대상 위에 이펙트 그림을 잠깐 띄움
+function fx2(name, target, o={}){
+  const host = $('arena'), t = typeof target==='string' ? document.querySelector(target) : target; if(!host || !t) return;
+  const r = t.getBoundingClientRect(), hr = host.getBoundingClientRect(), e = document.createElement('img');
+  const size = o.size || 200, x = r.left - hr.left + r.width*(o.ax ?? .5) + (o.dx||0), y = r.top - hr.top + r.height*(o.ay ?? .45) + (o.dy||0);
+  e.src = `assets/fx/${name}.png`; e.className = 'ar-fx'; e.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;--c:${o.color||'#fff'};filter:drop-shadow(0 0 6px ${o.color||'#fff'}) ${o.filter||''}`;
+  host.append(e);
+  const rot = o.rot ?? Math.random()*360, mv = o.move || [0,0];
+  e.animate([{transform:`translate(-50%,-50%) rotate(${rot}deg) scale(${o.from ?? .3})`, opacity:1},
+             {transform:`translate(calc(-50% + ${mv[0]}px),calc(-50% + ${mv[1]}px)) rotate(${rot+(o.spin||0)}deg) scale(${o.to ?? 1.4})`, opacity:0}],
+            {duration:o.dur||500, delay:o.delay||0, easing:o.ease||'steps(6)', fill:'both'}).onfinish = () => e.remove();
+}
+function burstFx(target, color, n=6){ for(let k=0;k<n;k++) fx2(k%2?'star_01':'spark_05', target, {size:70+Math.random()*50, color, delay:k*40, move:[(Math.random()-.5)*260,(Math.random()-.5)*200], to:.8, dur:600}); }
 const hpCol = r => r>.5 ? '#2ecc71' : r>.2 ? '#f5c400' : '#ff3b30';
 const hpBar = (id, r) => `<div class="ar-hp"><small>HP</small><div><i id="${id}" style="width:${r*100}%;background:${hpCol(r)}"></i></div></div>`;
 function arSet(id, r){ const e = $(id); if(e){ e.style.width = Math.max(0,r)*100+'%'; e.style.background = hpCol(r); } }
@@ -36,6 +53,7 @@ function battleStart(i){
   const L = heroLv();
   Object.assign(G, {lv:L.lv, maxHp:L.hp, hearts:L.hp, bonus:L.bonus, crit:L.crit, correct:0});
   BGM.stop();
+  ks('zapThreeToneUp',.8);
   blackout(() => { buildArena(i, L); }, () => { SFX.btCrowd(3.2); arIntro(i, L); });
 }
 
@@ -84,6 +102,8 @@ function arIntro(i, L){
   $('arWorld').classList.add('intro');
   setTimeout(()=>{ $('arena') && $('arena').classList.add('ready');
     if(!snd.mute && snd.bgm!==false && snd.vol){ BGM.song('battle'); BGM.start(snd.vol); }
+    fx2('flare_01','#foe',{size:420,color:'#ffe259',to:2,dur:700}); fx2('circle_02','#foe',{size:240,color:'#8fd3ff',to:2.2,dur:700,delay:100});
+    ks('threeTone1',.7);
     arSay([`정반석이 승부를 걸어 왔다!`, `은금성 Lv.${L.lv}  ${L.perks}`, `가라, 은금성!`], ()=>ask());
   }, 3300);
 }
@@ -92,6 +112,7 @@ function battleAsk(k, q, kind, body){
   if(!$('arena')) return;
   $('arTurn').textContent = `${G.n+1} / ${G.qs.length}턴`;
   ['foe','hero'].forEach(id=>$(id).classList.remove('hit','lunge'));
+  $('arDlg').classList.remove('answered'); ks('select_001',.6);
   $('arDlg').innerHTML = `
     <div class="ar-msg"><p class="ar-log foe">정반석: "${pick(BT.ask)}"</p><h3>${q[1]}</h3></div>
     <div class="ar-row">
@@ -111,24 +132,39 @@ function battleAnswer(ok, msg){
     G.score += pts; $('score').textContent = G.score.toLocaleString();
     const foe = 1 - G.correct/G.qs.length;
     log = `은금성의 ${pick(BT.atk)}!${crit?' 치명타 정독!!':''}  정반석: "${foe<=0?'으아악… 내가 지다니!':pick(BT.hurt)}"`;
-    SFX.btAtk(); $('hero').classList.add('lunge');
-    setTimeout(()=>{ if(!$('foe')) return; $('foe').classList.add('hit'); arSet('foehp',foe); arPop('#foe',(crit?'치명타 ':'')+'-'+Math.round(100/G.qs.length),'foe');
+    SFX.btAtk(); ks('laser4',.5); $('hero').classList.add('lunge');
+    fx2('trace_04','#hero',{size:260,color:'#ffe259',ax:.85,ay:.2,rot:-55,move:[220,-160],from:.6,to:1.2,dur:300});
+    setTimeout(()=>{ if(!$('foe')) return; $('foe').classList.add('hit');
+      ks(crit?'impactMetal_heavy_002':'impactPunch_heavy_000');
+      fx2('slash_02','#foe',{size:280,color:crit?'#ff4f7b':'#fff',rot:-30,from:.5,to:1.3,dur:350});
+      fx2('circle_02','#foe',{size:200,color:'#ffe259',to:2,dur:450,delay:60});
+      burstFx('#foe', crit?'#ff4f7b':'#ffe259', crit?10:6);
+      if(crit){ fx2('spark_06','#foe',{size:360,color:'#b98cff',rot:0,ay:.2,from:1,to:1.1,dur:450,ease:'steps(3)'}); fx2('star_06','#foe',{size:320,color:'#fff',to:2.4,dur:500}); ks('zapThreeToneUp',.7,80); } arSet('foehp',foe); arPop('#foe',(crit?'치명타 ':'')+'-'+Math.round(100/G.qs.length),'foe');
       if(crit){ fx.flash('#fff'); $('arena').classList.add('quake'); setTimeout(()=>$('arena') && $('arena').classList.remove('quake'),400); }
       SFX.btCheer(); }, 280);
   } else {
     G.combo = 0; G.hearts--;
     const me = G.hearts/G.maxHp;
     log = `정반석의 ${msg==='시간 초과!'?'시간 압박':pick(BT.foeAtk)}!  정반석: "${G.hearts?pick(BT.taunt):'KO다! 서연 선배는 내 거!'}"`;
-    SFX.btFoeAtk(); $('foe').classList.add('lunge');
-    setTimeout(()=>{ if(!$('hero')) return; $('hero').classList.add('hit'); arSet('mehp',me); arPop('#hero','-'+Math.round(100/G.maxHp),'me');
+    SFX.btFoeAtk(); ks('error_004',.7); $('foe').classList.add('lunge');
+    fx2('trace_04','#foe',{size:240,color:'#ff6a3d',ax:.2,ay:.4,rot:125,move:[-240,180],from:.6,to:1.2,dur:300});
+    setTimeout(()=>{ if(!$('hero')) return; $('hero').classList.add('hit');
+      ks('impactPunch_medium_001'); ks('lowDown',.6,150);
+      fx2('scorch_01','#hero',{size:300,color:'#ff6a3d',ay:.35,to:1.6,dur:550});
+      fx2('slash_02','#hero',{size:300,color:'#ff3b30',rot:140,ay:.35,from:.5,to:1.3,dur:350});
+      fx2('smoke_04','#hero',{size:240,color:'#999',ay:.5,to:1.8,dur:800,delay:120,ease:'ease-out'}); arSet('mehp',me); arPop('#hero','-'+Math.round(100/G.maxHp),'me');
       $('hearts').textContent = `${G.hearts*10}/ ${G.maxHp*10}`; SFX.btDrain(); fx.flash('#ff1744'); SFX.btBoo(); }, 280);
   }
   $('arDlg').querySelector('.ar-log').textContent = log;
   $('arDlg').querySelector('.ar-log').className = 'ar-log '+(ok?'me':'foe');
-  $('feed').innerHTML = `<div class="ar-say ${ok?'yes':'no'}"><img src="${SPR.girl}" alt=""><div><b>한서연: ${ok?pick(BT.cheer):pick(BT.sigh)}</b>
-      ${ok?'':`<p class="ans">정답: ${right}</p>`}<p>${q[3]}</p></div></div>
-    <button type="button" class="ar-next" data-next>${G.hearts?(G.n+1<G.qs.length?'다음 턴 ▶':'결과 보기 ▶'):'결과 보기 ▶'} <kbd>Enter</kbd></button>`;
-  document.querySelector('[data-next]').focus({preventScroll:true});
+  // 답을 고르면 선택지 창을 접고 해설과 '다음' 버튼을 그 자리에 보여 줌 (스크롤 없이 진행)
+  const turn = G.n;
+  setTimeout(()=>{ const dlg = $('arDlg'); if(!dlg || !$('feed') || !G || G.n!==turn) return;
+    dlg.classList.add('answered');
+    $('feed').innerHTML = `<div class="ar-say ${ok?'yes':'no'}"><img src="${SPR.girl}" alt=""><div><b>한서연: ${ok?pick(BT.cheer):pick(BT.sigh)}</b>
+      ${ok?'':`<p class="ans">정답: ${right}</p>`}<p>${q[3]}</p></div>
+      <button type="button" class="ar-next" data-next>${G.hearts && G.n+1<G.qs.length?'다음 턴 ▶':'결과 보기 ▶'}</button></div>`;
+    dlg.scrollTop = 0; document.querySelector('[data-next]').focus({preventScroll:true}); ks(ok?'confirmation_001':'click_002',.6); }, 600);
 }
 
 function battleEnd(i, win, pts, score, hearts, maxHp){
@@ -138,7 +174,11 @@ function battleEnd(i, win, pts, score, hearts, maxHp){
   if(!$('arena')) return;
   const a = $('arena'); a.classList.add(ko?'win':win?'draw':'lose');
   if(ko){ const fi = $('foe').querySelector('img'); fi.src = SPR.foeKO; delete fi.dataset.px; pixelize(fi, 240); $('foe').classList.add('ko'); } if(!win) $('hero').classList.add('down');
-  setTimeout(()=>{ ko ? (SFX.btWin(), SFX.btCrowd(2.5)) : SFX.btFaint(); }, 300);
+  setTimeout(()=>{ ko ? (SFX.btWin(), SFX.btCrowd(2.5), ks('powerUp2',.7,700)) : (SFX.btFaint(), ks('phaserDown3',.8)); }, 300);
+  const loser = ko ? '#foe' : !win ? '#hero' : null;
+  if(loser){ ks('impactBell_heavy_000',.6); for(let k=0;k<4;k++) fx2('smoke_04',loser,{size:220,color:'#bbb',dx:(k-1.5)*50,ay:.7,move:[(k-1.5)*40,-120],to:1.8,dur:1100,delay:k*120,ease:'ease-out'});
+    fx2('twirl_01',loser,{size:160,color:'#ffe259',ay:.1,spin:720,from:1,to:1,dur:1600,ease:'linear'}); }
+  if(ko) setTimeout(()=>{ for(let k=0;k<8;k++) fx2('symbol_01','.ar-vip',{size:60,color:'#ff6fa5',rot:0,move:[(Math.random()-.5)*200,-80-Math.random()*120],from:.6,to:1.2,dur:1200,delay:k*150,ease:'ease-out'}); }, 500);
   const say = !win ? '금성아, 괜찮아? 만화 한 번 더 보고 다시 붙어 보자.' : ko ? `금성아, ${i+1}화 완벽했어. 오늘 진짜 멋있다!` : `아깝다! ${PASS}점 넘으면 반석이 KO야. 한 번만 더!`;
   $('arDlg').innerHTML = `
     <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}</p>

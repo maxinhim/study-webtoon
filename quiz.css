@@ -429,3 +429,21 @@
 .ar-mon.foe.sprite{width:min(44vw,44vh,320px);height:min(44vw,44vh,320px);right:calc(6% + min(40vw,260px)/2 - min(44vw,44vh,320px)/2)}
 .ar-world.has-bg .ar-pad.foe{top:32%}
 .ar-world.has-bg .ar-mon.foe.sprite{width:min(44vw,36vh,320px);height:min(44vw,36vh,320px);right:calc(6% + min(40vw,260px)/2 - min(44vw,36vh,320px)/2);bottom:calc(100% - 32% - min(5vw,30px))}
+/* 글자 크게 + 답한 뒤엔 선택지 창을 접어 스크롤 없이 진행 */
+.ar-dlg{max-height:58vh}
+.ar-msg h3{font-size:clamp(20px,3.2vw,28px)!important;line-height:1.45}
+.ar-log{font-size:clamp(15px,2vw,18px)}
+.ar-opts .wt-opt{font-size:clamp(18px,2.6vw,22px);padding:6px 8px 6px 26px}
+.ar-opts .wt-opt::before{font-size:16px;left:6px}
+.ar-opts .wt-type input{font-size:22px}
+.ar-info{font-size:18px}.ar-info b{font-size:24px}
+.ar-dlg.answered .ar-row{display:none}
+.ar-say{align-items:center}
+.ar-say>div{flex:1}
+.ar-say b{font-size:clamp(17px,2.4vw,21px)}
+.ar-say p{font-size:clamp(15px,2.1vw,18px);line-height:1.5}.ar-say .ans{font-size:clamp(16px,2.2vw,19px)}
+.ar-say img{width:64px;height:64px}
+.ar-say .ar-next{flex:none;margin:0;font-size:20px;padding:12px 20px;animation:nextBlink 1s steps(2) infinite}
+@keyframes nextBlink{50%{box-shadow:0 0 0 3px #ffe259}}
+@media(max-width:560px){.ar-say{flex-wrap:wrap}.ar-say .ar-next{width:100%}.ar-say img{width:48px;height:48px}}
+.ar-fx{position:absolute;z-index:4;pointer-events:none;image-rendering:pixelated}
