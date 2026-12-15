@@ -80,7 +80,14 @@ const SYN = {
   tick: () => tone(1200,0.05,'sine'),
   combo: () => {},
   clear: () => [523,523,523,698,880,784,880,1047].forEach((f,i)=>tone(f,0.22,'square',i*0.12)),
-  over: () => [392,330,262,196].forEach((f,i)=>tone(f,0.35,'triangle',i*0.22))
+  over: () => [392,330,262,196].forEach((f,i)=>tone(f,0.35,'triangle',i*0.22)),
+  // 선지서 배틀용 레트로 효과음 (직접 합성)
+  btIntro: () => { tone(200,0.5,'square',0,1600); [880,0,880,0,1175].forEach((f,i)=>f&&tone(f,0.08,'square',0.5+i*0.07)); },
+  btAtk: () => { tone(1400,0.12,'sawtooth',0,200); tone(300,0.18,'square',0.12,60); tone(150,0.25,'square',0.2,40); },
+  btFoeAtk: () => { tone(120,0.15,'sawtooth',0,400); tone(90,0.3,'square',0.15,40); },
+  btDrain: () => [0,1,2,3,4,5].forEach(i=>tone(1000-i*90,0.04,'square',0.3+i*0.06)),
+  btWin: () => [[523,.12],[659,.12],[784,.12],[1047,.36],[988,.12],[1047,.5]].reduce((t,[f,d])=>(tone(f,d,'square',t),t+d),0),
+  btFaint: () => { tone(900,0.9,'square',0,60); tone(450,0.9,'triangle',0.05,40); }
 };
 const SFX = new Proxy(SYN,{get:(t,k)=>(...a)=>play(k)||t[k](...a)});
 const fx = {

@@ -1,6 +1,6 @@
 // 화별 점수 · 해금 진행도 · 로그인
 const PASS = 95;
-const ALL_KEYS = [...EPISODES.map((_,i)=>'r'+(i+1)), ...CHURCH.map((_,i)=>'c'+(i+1))];
+const ALL_KEYS = [...EPISODES.map((_,i)=>'r'+(i+1)), ...CHURCH.map((_,i)=>'c'+(i+1)), ...SEOJI.map((_,i)=>'s'+(i+1))];
 const Score = {
   data: load('scores') || {},
   get: k => Score.data[k],

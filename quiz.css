@@ -116,8 +116,8 @@
 .wt-result{margin-top:34px}
 .wt-result .big{height:300px;overflow:visible;animation:panelIn .5s}
 .wt-result .big img{width:100%;height:100%;object-fit:cover}
-.wt-result .grade{position:absolute;left:-14px;top:-18px;width:90px;height:90px;background:#ffd400;border:4px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 56px 'Black Han Sans';rotate:-12deg;box-shadow:4px 4px 0 #1a1a1a;animation:onomaStay .6s .3s backwards}
-.wt-result.lose .grade{background:#ff2d55;color:#fff}
+.wt-result .grade,.bt-end .grade{position:absolute;left:-14px;top:-18px;width:90px;height:90px;background:#ffd400;border:4px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 56px 'Black Han Sans';rotate:-12deg;box-shadow:4px 4px 0 #1a1a1a;animation:onomaStay .6s .3s backwards}
+.wt-result.lose .grade,.bt-end.lose .grade{background:#ff2d55;color:#fff}
 .wt-result.lose .big img{filter:grayscale(.8)}
 .wt-result .wt-btn+.wt-btn{margin-top:12px}
 
@@ -243,3 +243,63 @@
 .au-msg.bad{color:#e5002d;font-weight:700}
 .au-msg.good{color:#00a84d;font-weight:700}
 .au-form .btn:disabled{background:#ccc;cursor:not-allowed}
+
+/* ---------- 선지서 배틀 (은금성 vs 정반석) ---------- */
+.bt{position:relative}
+.bt-field{position:relative;height:330px;border:4px solid #1a1a1a;box-shadow:6px 6px 0 #1a1a1a;border-radius:6px;overflow:hidden;
+  background:linear-gradient(#bfe6ff 0 52%,#9bd47a 52% 100%)}
+.bt-field::before,.bt-field::after{content:'';position:absolute;border-radius:50%;background:#7fb85c;border:3px solid #5b8f3e}
+.bt-field::before{width:190px;height:44px;right:22px;top:150px}
+.bt-field::after{width:220px;height:50px;left:14px;bottom:18px}
+.bt-card{position:absolute;z-index:3;background:#fffbe8;border:3px solid #1a1a1a;border-radius:10px 2px 10px 2px;padding:6px 10px 8px;min-width:190px;font-size:14px;box-shadow:3px 3px 0 #1a1a1a}
+.bt-card b{font:22px/1.1 'Black Han Sans',sans-serif;margin-right:6px}.bt-card small{color:#666}
+.bt-card.foe{left:12px;top:12px}.bt-card.me{right:12px;bottom:12px}
+.bt-hp{display:flex;align-items:center;gap:6px;margin-top:4px}
+.bt-hp small{font:900 12px/1 sans-serif;color:#f5c400;background:#333;padding:2px 4px;border-radius:3px}
+.bt-hp div{flex:1;height:10px;background:#555;border:2px solid #1a1a1a;border-radius:6px;overflow:hidden}
+.bt-hp i{display:block;height:100%;transition:width .7s ease,background .7s}
+.bt-num{display:block;text-align:right;font:18px 'Black Han Sans',sans-serif}
+.bt-mon{position:absolute;z-index:2;width:150px;height:150px}
+.bt-mon img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid #1a1a1a;background:#fff;box-shadow:0 8px 0 #0003}
+.bt-mon.foe{right:42px;top:22px}.bt-mon.me{left:44px;bottom:40px;width:170px;height:170px}
+.bt-mon.me .think{position:absolute;left:150px;top:-6px;white-space:nowrap;background:#fff;border:2px solid #1a1a1a;border-radius:12px;padding:2px 8px;font-size:13px}
+.bt-prize{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:1;text-align:center}
+.bt-prize img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #ff6fa5;background:#fff}
+.bt-prize i{display:block;color:#ff2d6f;font-style:normal;font-size:18px;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.3)}}
+.bt-mon.lunge{animation:lungeMe .35s}.bt-mon.foe.lunge{animation:lungeFoe .35s}
+@keyframes lungeMe{50%{transform:translate(60px,-40px) scale(1.08)}}
+@keyframes lungeFoe{50%{transform:translate(-60px,40px) scale(1.08)}}
+.bt-mon.hit img{animation:btBlink .6s steps(2) 2,shakeX .4s}
+@keyframes btBlink{50%{opacity:.15}}
+@keyframes shakeX{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bt-dmg{position:absolute;left:50%;top:10px;z-index:5;font:30px 'Black Han Sans',sans-serif;color:#ff1744;-webkit-text-stroke:2px #fff;animation:dmgUp 1s forwards}
+.bt-dmg.foe{color:#ff6a00}
+@keyframes dmgUp{to{transform:translate(-50%,-50px);opacity:0}}
+.bt-box{margin-top:14px;background:#fff;border:4px double #1a1a1a;outline:3px solid #1a1a1a;outline-offset:3px;border-radius:6px;padding:12px 14px 10px}
+.bt-box .bt-log{color:#5a2ca0;font-size:15px;margin-bottom:6px;min-height:1.4em}
+.bt-box .kind{display:inline-block;background:#1a1a1a;color:#ffe259;font-size:12px;padding:1px 8px;border-radius:10px;margin-bottom:4px}
+.bt-box h3{font-size:20px;line-height:1.45;font-weight:normal}
+.bt-box .timer{margin-top:8px}
+.bt-score{display:block;text-align:right;margin-top:8px;color:#444;font-size:14px}
+.bt-endart{height:260px;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:14px;background:linear-gradient(#ffe7f1,#fff)}
+.bt-endart img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #1a1a1a;transition:transform .6s}
+.bt-endart img.g{width:130px;height:130px;border-color:#ff6fa5}
+.bt-endart img.down{transform:rotate(80deg) translateY(20px);filter:grayscale(1);opacity:.6}
+.bt-end.win .bt-endart img.h{transform:translateY(-14px)}
+@media(max-width:520px){
+  .bt-field{height:300px}.bt-mon{width:118px;height:118px}.bt-mon.me{width:132px;height:132px;left:16px}
+  .bt-mon.foe{right:16px}.bt-card{min-width:160px;font-size:12px}.bt-card b{font-size:18px}
+  .bt-prize{top:auto;bottom:118px;left:auto;right:28px;transform:none}.bt-prize img{width:48px;height:48px}
+  .bt-mon.me .think{display:none}
+}
+.bt-end{margin-top:34px}.bt-endart{overflow:visible}
+/* 배틀 시작 연출: 화면 깜빡임 + 캐릭터 슬라이드 인 (일부러 레트로하게) */
+.bt-field.intro{animation:btWipe .5s steps(4)}
+@keyframes btWipe{0%{filter:invert(1)}50%{filter:none}75%{filter:invert(1)}}
+.bt-field.intro .bt-mon.foe{animation:slideL .7s .2s steps(6) backwards}
+.bt-field.intro .bt-mon.me{animation:slideR .7s .2s steps(6) backwards}
+.bt-field.intro .bt-card{animation:panelIn .4s .8s backwards}
+@keyframes slideL{from{transform:translateX(-420px)}}
+@keyframes slideR{from{transform:translateX(420px)}}
+.bt-end.win .bt-endart img.g{animation:beat .8s 3}

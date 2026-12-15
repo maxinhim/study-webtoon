@@ -7,7 +7,20 @@ const BGM = (() => {
                 65,0,69,72, 77,0,76,74, 72,0,74,76, 77,0,0,0,
                 67,0,71,74, 79,0,77,76, 74,0,76,77, 79,0,83,0];
   const bass = [48,55,60,55, 45,52,57,52, 41,48,53,48, 43,50,55,50];
-  const step = 60/150/4; // 150 BPM
+  // 배틀곡(자작): 176 BPM, Am - F - G - E 진행. 베이스는 8분음표 옥타브 왕복
+  const songs = {
+    main:{lead, bass, bpm:150},
+    battle:{bpm:176, drive:true, bass:[45,41,43,40], lead:[
+      69,72,76,72, 81,0,79,76, 77,76,74,72, 74,0,76,0,
+      65,69,72,69, 77,0,76,74, 72,74,76,77, 79,0,0,0,
+      67,71,74,71, 79,0,77,76, 74,76,77,79, 81,0,83,0,
+      76,0,80,83, 88,0,86,83, 80,0,83,80, 76,0,71,0,
+      69,0,69,72, 76,0,74,72, 71,72,74,76, 77,0,76,74,
+      72,0,72,74, 76,0,77,79, 81,79,77,76, 74,0,0,0,
+      74,0,74,77, 81,0,79,77, 76,77,79,81, 83,0,81,79,
+      80,0,83,0, 88,86,83,80, 76,80,83,88, 81,0,0,0]}
+  };
+  let song = songs.main, step = 60/song.bpm/4;
   let ctx, gain, timer, i = 0, nextT = 0, on = false;
   function note(freq, t, dur, type, vol){
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -24,10 +37,17 @@ const BGM = (() => {
   }
   function tick(){
     while(nextT < ctx.currentTime + 0.15){
-      const L = lead[i % lead.length];
-      if(L) note(N(L), nextT, step*1.8, 'square', 0.07);
-      if(i % 4 === 0) note(N(bass[Math.floor(i/4) % bass.length]), nextT, step*3.5, 'triangle', 0.18);
-      if(i % 2 === 0) noise(nextT);
+      const L = song.lead[i % song.lead.length];
+      if(song.drive){
+        if(L) note(N(L), nextT, step*1.4, 'square', 0.06);
+        if(i % 2 === 0) note(N(song.bass[Math.floor(i/16) % song.bass.length] + (i % 4 ? 12 : 0)), nextT, step*1.6, 'triangle', 0.2);
+        if(L && i % 4 === 2) note(N(L-12), nextT, step, 'square', 0.025);
+        noise(nextT);
+      } else {
+        if(L) note(N(L), nextT, step*1.8, 'square', 0.07);
+        if(i % 4 === 0) note(N(song.bass[Math.floor(i/4) % song.bass.length]), nextT, step*3.5, 'triangle', 0.18);
+        if(i % 2 === 0) noise(nextT);
+      }
       nextT += step; i++;
     }
   }
@@ -42,6 +62,7 @@ const BGM = (() => {
       timer = setInterval(tick, 50);
     },
     stop(){ on = false; clearInterval(timer); },
+    song(name){ const s = songs[name] || songs.main; if(s===song) return; song = s; step = 60/s.bpm/4; i = 0; },
     volume(v){ if(gain) gain.gain.value = v * 0.6; }
   };
 })();
