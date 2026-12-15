@@ -650,3 +650,51 @@
   .arena.v6 .ar-girl.full{width:28%;bottom:36%}
 }
 @media (min-aspect-ratio:5/4) and (min-width:900px){.arena.v6 .ar-dlg{width:min(31vw,460px)}}
+/* ---------- 전광판은 대진만, 화 제목은 뒤쪽 현수막 ---------- */
+.arena.v6 .ar-board{padding:0 1%;align-items:center}
+.arena.v6 .ar-board b{font-size:min(1.75vw,3.4vh);line-height:1;letter-spacing:0}
+.arena.v6 .ar-hang{position:absolute;z-index:1;left:50%;translate:-50% 0;top:47%;width:max-content;max-width:62%;padding:.5em 2.2em .6em;text-align:center;
+  background:linear-gradient(#b3122e,#8a0c22);color:#fff3c4;border-top:4px solid #ffd76a;border-bottom:4px solid #ffd76a;
+  box-shadow:0 6px 12px #0007;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);font-family:Galmuri11,sans-serif}
+.arena.v6 .ar-hang small{display:block;font-size:min(1vw,1.7vh);opacity:.85;letter-spacing:1px}
+.arena.v6 .ar-hang b{display:block;font-size:min(1.6vw,2.9vh);white-space:nowrap;text-shadow:0 2px 0 #4a0010}
+.arena.v6 .ar-hang::before,.arena.v6 .ar-hang::after{content:none}
+/* PC: 말풍선과 답안 창이 캐릭터를 가리지 않게 */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  .arena.v6 .ar-dlg{width:min(27vw,380px)}
+  .arena.v6 .ar-bubble{width:min(27vw,400px);top:21vh}
+  .arena.v6 .ar-mon.me{left:29%;width:44vh;bottom:-8%}
+  .arena.v6 .ar-girl.full{left:59%;width:16vh;bottom:24%}
+  .arena.v6 .ar-mon.foe{right:13%;width:25vh;bottom:12%}
+  .arena.v6 .ar-shadow.foe{right:12%;width:28vh;bottom:11%}
+  .arena.v6 .ar-gsay{max-width:15vw}
+  .arena.v6 .ar-hang{top:44%;left:47%}
+}
+/* 휴대폰: 캐릭터를 질문 말풍선과 답안 창 사이에 */
+@media not ((min-aspect-ratio:5/4) and (min-width:900px)){
+  .arena.v6 .ar-card{transform:scale(.62)}
+  .arena.v6 .ar-board{left:34%;right:34%}
+  .arena.v6 .ar-board b{font-size:min(3.4vw,15px)}
+  .arena.v6 .ar-hang{top:44%;max-width:84%}
+  .arena.v6 .ar-hang small{font-size:9px}.arena.v6 .ar-hang b{font-size:12px}
+  .arena.v6 .ar-dlg{max-height:42vh;overflow:auto}
+  .arena.v6 .ar-mon.me{left:-2%;width:36%;bottom:23%}
+  .arena.v6 .ar-mon.foe{right:0;width:30%;bottom:38%}
+  .arena.v6 .ar-shadow.foe{right:1%;width:28%;bottom:37%}
+  .arena.v6 .ar-girl.full{width:23%;bottom:38%;left:52%}
+  .arena.v6:not(.win):not(.lose):not(.draw) .ar-gsay{display:none}
+}
+/* 현수막은 전광판 아래 관중석에, 말풍선은 캐릭터 머리 위를 비켜서 */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  .arena.v6 .ar-hang{top:29%;left:50%}
+  .arena.v6 .ar-bubble{top:20vh}
+  .arena.v6 .ar-bubble h3{font-size:min(1.7vw,22px)}
+  .arena.v6 .ar-mon.foe{bottom:6%;right:14%}
+  .arena.v6 .ar-shadow.foe{bottom:5%;right:13%}
+  .arena.v6 .ar-gsay{left:auto;right:calc(100% + 8px);bottom:52%;translate:none}
+  .arena.v6 .ar-gsay::after{left:100%;top:50%;translate:0 -50%;border:8px solid #0000;border-left:12px solid #ff3f8a;border-right:0}
+}
+@media not ((min-aspect-ratio:5/4) and (min-width:900px)){
+  .arena.v6 .ar-hang{top:31%}
+  .arena.v6 .ar-mon.foe{bottom:35%}
+}

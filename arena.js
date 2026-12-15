@@ -91,7 +91,8 @@ function buildArena(i, L){
   $('qbody').innerHTML = `<div id="arena" class="arena v6 t${G.tier||1}">
     <div class="ar-blur"></div>
     <div class="ar-stage" id="arWorld">
-      <div class="ar-board"><small>선지서 아레나 · ${i+1}라운드 · ${G.T.n}</small><b>은금성 <em>VS</em> 정반석</b><span>${S.stages[i].title}</span></div>
+      <div class="ar-board"><b>은금성 <em>VS</em> 정반석</b></div>
+      <div class="ar-hang"><small>선지서 아레나 · ${G.T.n}</small><b>${S.stages[i].title}</b></div>
       <i class="ar-shadow foe"></i><i class="ar-shadow me"></i>
       <div class="ar-mon foe sprite" id="foe"><img src="${SPR.foe}" alt="정반석"></div>
       <div class="ar-girl full" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
