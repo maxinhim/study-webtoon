@@ -70,15 +70,11 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.cols{grid-template-columns:1fr}.new{grid-template-columns:repeat(2,1fr)}.cover strong{font-size:17px}.cover i{font-size:48px}}
 /* 19금·퀴즈 */
 .age{position:absolute;top:6px;right:6px;z-index:2;background:#e5002d;color:#fff;border:2px solid #fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
-#adult,#quiz{display:none}
-#adult{background:#1b1b1b;min-height:100vh}
+#quiz{display:none}
 .teaser{max-width:690px;margin:0 auto;background:#fff}
 .teaser img{display:block;width:100%}
 .fade{height:900px;background:linear-gradient(#fff,#1b1b1b 40%)}
-#lock{display:none;position:fixed;inset:0;background:#000c;z-index:8;align-items:center;justify-content:center;padding:20px}
-#lock div{background:#fff;border-radius:12px;padding:30px 24px;max-width:400px;text-align:center}
-#lock p{font-size:18px;font-weight:700;line-height:1.6;margin:10px 0 20px}
-#lock .btn,.end .btn{margin:4px}
+.end .btn{margin:4px}
 #glock{display:none;position:fixed;inset:0;background:#000c;z-index:8;align-items:center;justify-content:center;padding:20px}
 #glock div{background:#fff;border-radius:12px;padding:30px 24px;max-width:400px;text-align:center}
 #glock p{font-size:18px;font-weight:700;line-height:1.6;margin:10px 0 20px}
@@ -241,16 +237,6 @@ h2.sec{font-size:21px;margin:36px 0 16px}
   <div class="wrap" id="qbody"></div>
 </main>
 
-<main id="adult">
-  <div class="bar"><div class="wrap"><span class="t">계시록 기말고사 만화 (19) · 작가 미상</span><span class="nav"><a href="#">홈</a></span></div></div>
-  <div id="abody"></div>
-</main>
-<div id="lock"><div>
-  <span style="font-size:40px">🔒</span>
-  <p>모든 화 퀴즈를 95점 이상 받으면<br>완전 해금</p>
-  <a class="btn" href="#1">공부 웹툰 정독</a> <a class="btn" href="#quiz">퀴즈 풀기</a> <a class="btn" href="#" style="background:#999">닫기</a>
-</div></div>
-
 <div id="glock"><div>
   <span style="font-size:40px">🔒</span>
   <p id="gmsg"></p>
@@ -333,7 +319,7 @@ const F = [
 ];
 const cover = (f,extra='') => `<div class="cover" style="background:linear-gradient(160deg,${f[3]},#111)"><i>${f[2]}</i><img class="art" src="images/covers/c${String(F.indexOf(f)+1).padStart(2,'0')}.png" alt="" onerror="this.remove()">${extra}</div>`;
 const card = (f,num) => `<div class="card" data-fake>${cover(f,`<strong>${f[0]}</strong>`+(num?`<em>${num}</em>`:''))}<div class="title"><span class="up">UP</span>${f[0]}</div><div class="sub">${f[1]}</div></div>`;
-$('thu').innerHTML = `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><b class="ssn">시즌 1.</b><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 1.</b> 교회론·종말론 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#adult"><div class="cover" data-xthumb style="background-image:url(images/x_thumb.jpg)"><span class="age">19</span><span></span><strong>두근두근<br>선배와 함께</strong></div><div class="title"><span class="up">UP</span>두근두근 선배와 함께</div><div class="sub">작가 미상</div></a>` + `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><b class="ssn">시즌 2.</b><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 2.</b> 계시록 기말고사 만화</div><div class="sub">아나겸</div></a>` + F.slice(0,2).map(f=>card(f)).join('');
+$('thu').innerHTML = `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><b class="ssn">시즌 1.</b><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 1.</b> 교회론·종말론 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><b class="ssn">시즌 2.</b><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 2.</b> 계시록 기말고사 만화</div><div class="sub">아나겸</div></a>` + F.slice(0,3).map(f=>card(f)).join('');
 $('hot').innerHTML = F.slice(4,9).map((f,i)=>card(f,i+1)).join('');
 $('fresh').innerHTML = F.slice(9).map(f=>`<div class="card" data-fake>${cover(f)}<div class="title">${f[0]}</div><div class="sub">${f[1]}</div><div class="sub">${f[4]}</div></div>`).join('');
 $('ranks').innerHTML = [7,8,0,5,6].map((k,i)=>`<div class="rank" data-fake>${cover(F[k])}<b>${i+1}</b><div><div class="title">${F[k][0]}</div><div class="sub">${F[k][1]}</div></div></div>`).join('');
@@ -365,19 +351,17 @@ function render(){
   const n = m ? Number(m[2]) : 0;
   const e = se.eps[n-1];
   const work = location.hash==='#work' || location.hash==='#work2';
-  const adult = location.hash==='#adult', quiz = /^#quiz(c?\d*)$/.test(location.hash);
+  const quiz = /^#quiz(c?\d*)$/.test(location.hash);
   document.querySelectorAll('.au-modal.gate').forEach(x=>x.remove());
   $('glock').style.display = 'none';
-  if((e||work||adult||quiz) && !Auth.user){   // 로그인 필수
-    for(const id of ['portal','home','quiz','adult','viewer','lock']) $(id).style.display = 'none';
+  if((e||work||quiz) && !Auth.user){   // 로그인 필수
+    for(const id of ['portal','home','quiz','viewer']) $(id).style.display = 'none';
     watcher && watcher.disconnect(); quizStop(); window.scrollTo(0,0);
     if(Auth.ready) Auth.modal(true);
     return;
   }
-  $('portal').style.display = e||work||adult||quiz ? 'none' : 'block';
-  $('adult').style.display = adult ? 'block' : 'none';
+  $('portal').style.display = e||work||quiz ? 'none' : 'block';
   $('quiz').style.display = quiz ? 'block' : 'none';
-  $('lock').style.display = 'none';
   watcher && watcher.disconnect();
   quizStop();
   $('home').style.display = work ? 'block' : 'none';
@@ -385,14 +369,6 @@ function render(){
   $('viewer').style.display = e ? 'block' : 'none';
   window.scrollTo(0,0);
   if(quiz) showQuiz();
-  if(adult){
-    const says = ['드디어 해금했구나…<br>기다렸어 ♥','조금만 더 내려와 봐','잠깐, 주변에<br>아무도 없지…?','이건 너한테만<br>보여주는 거야','심장 소리<br>여기까지 들려','자, 눈 크게 뜨고…','하나… 둘…'];
-    $('abody').innerHTML = `<div class="xwrap"><canvas id="xreveal"></canvas><p>전체 해금 진행도</p>${heartBar(Score.pct())}<p style="font-size:13px;color:#888">각 화 퀴즈 ${PASS}점 이상이면 조금씩 공개됩니다</p></div>` + (unlocked()
-      ? `<div class="prank">${says.map(t=>`<div class="say">${t}</div>`).join('')}<div class="gotcha">되겠냐??ㅋㅋ<a class="btn" href="#work">공부 웹툰이나 보러 가기</a></div></div>`
-      : `<div class="teaser fade"></div><div id="stop" style="height:10px"></div>`);
-    paintThumbs();
-    if(!unlocked()) watch($('stop'), () => $('lock').style.display='flex');
-  }
   if(work) showWork(se);
   if(!e) return;
   $('vtitle').innerHTML = `<b class="vn">${n}화</b><span class="vt"></span>`; $('vtitle').querySelector('.vt').textContent = e.title;

@@ -39,14 +39,14 @@ function showQuiz(){
   $('qbody').innerHTML = `<div class="wt wt-menu">${soundBar()}
     <div class="wt-title"><small>은금성의</small>${S.label}<br><b>서바이벌</b></div>
     <p class="wt-sub wt-tabs"><a class="wt-btn ${S===SET.rev?'':'ghost'}" href="#quiz">계시록 5화</a> <a class="wt-btn ${S===SET.church?'':'ghost'}" href="#quizc">교회론·종말론 12화</a></p>
-    <p class="wt-sub">화마다 선배의 질문 8개 · 목숨 3개 · 두 시리즈를 모두 통과하면 <b>???</b> 해금</p>
+    <p class="wt-sub">화마다 선배의 질문 8개 · 목숨 3개</p>
     <div class="wt-eps">${S.stages.map((s,i)=>{const open = read.has(S.read(i+1)) && canView(SE,i+1), ok = S.cleared.has(i);
       return `<button class="wt-ep ${open?'':'locked'} ${ok?'ok':''}" ${open?`data-stage="${i}"`:`data-read="${i+1}"`}>
         <img src="images/${S.pg}${i+1}_01.jpg" loading="lazy" alt=""><span class="no">${i+1}화</span>
         <span class="nm">${s.title.split('· ')[1]}<small>${open?CAST[0].mentor+'의 질문 8개':(canView(SE,i+1)?'먼저 '+(i+1)+'화를 정독하세요':'먼저 '+i+'화 퀴즈를 통과하세요')}</small></span>
         ${ok?'<i class="stamp">합격</i>':open?'<i class="go">도전 ▶</i>':'<i class="lock">🔒</i>'}</button>`}).join('')}</div>
     <div class="wt-prog"><i style="width:${passedN/total*100}%"></i><span>${passedN} / ${total} 통과</span></div>
-    ${passed?'<a class="wt-btn glow" href="#adult">🎉 해금 성공! 보러 가기 ♥</a>':''}</div>`;
+    </div>`;
 }
 
 function start(i){
@@ -150,7 +150,7 @@ function finish(win){
       <div class="wt-onoma static ${win?'good':'bad'}">${win?'합격!!':'불합격…'}</div></div>
     <div class="wt-panel wt-say"><img src="${img(i,'mentor')}" alt=""><div><b>${CAST[0].mentor}</b>
       <p>${i+1}화 퀴즈 <b>${pts}점</b>${pts>=PASS?' — 해금 조건 달성!':' — 95점 이상이어야 해금돼. 다시 도전!'}</p><p>${win?`게임 점수 ${score.toLocaleString()} · 남은 목숨 ${hearts}개`:'전도사님, 다시 정독하고 오세요 ㅋㅋ'}</p></div></div>
-    ${unlocked()?'<a class="wt-btn glow" href="#adult">🎉 드디어 해금! 보러 가기 ♥</a>':win && pts>=PASS && i<S.stages.length-1?`<a class="wt-btn" href="${S.page(i+2)}">${i+2}화 읽으러 가기 ▶</a>`:win && pts>=PASS?`<a class="wt-btn" href="#${S===SET.rev?'quizc':'quiz'}">다른 시리즈 퀴즈 ▶</a>`:`<button class="wt-btn" data-stage="${i}">다시 도전</button><a class="wt-btn ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
+    ${win && pts>=PASS && i<S.stages.length-1?`<a class="wt-btn" href="${S.page(i+2)}">${i+2}화 읽으러 가기 ▶</a>`:win && pts>=PASS?`<a class="wt-btn" href="#${S===SET.rev?'quizc':'quiz'}">다른 시리즈 퀴즈 ▶</a>`:`<button class="wt-btn" data-stage="${i}">다시 도전</button><a class="wt-btn ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
     <button class="wt-quit" data-menu>목록으로</button></div>`);
 }
 
