@@ -581,3 +581,8 @@
 }
 .arena.v6 .ar-card{background:#fbf7ecf2!important;border:3px solid #1a1a1a!important;border-radius:10px!important;padding:6px 12px 8px;box-shadow:0 4px 0 #0006!important}
 @media not ((min-aspect-ratio:5/4) and (min-width:900px)){.arena.v6 .ar-gsay{max-width:34vw}}
+/* 세로 화면: 이름표를 캐릭터 쪽에 맞춤(왼쪽 은금성, 오른쪽 정반석) */
+@media not ((min-aspect-ratio:5/4) and (min-width:900px)){
+  .arena.v6 .ar-card.me{left:0;right:auto;transform-origin:0 0}
+  .arena.v6 .ar-card.foe{right:0;left:auto;transform-origin:100% 0}
+}
