@@ -447,3 +447,67 @@
 @keyframes nextBlink{50%{box-shadow:0 0 0 3px #ffe259}}
 @media(max-width:560px){.ar-say{flex-wrap:wrap}.ar-say .ar-next{width:100%}.ar-say img{width:48px;height:48px}}
 .ar-fx{position:absolute;z-index:4;pointer-events:none;image-rendering:pixelated}
+
+/* ---------- 배치 v4: 문제는 정반석 말풍선, 답은 은금성 쪽, 가운데 한서연 ---------- */
+.ar-vip{display:none}
+.ar-card.foe{top:2vh;left:2vw}
+.ar-card.me{top:auto;bottom:calc(min(40vh,340px) + 3vh);right:2vw}
+/* 정반석 말풍선 (오른쪽 위 정반석을 가리킴) */
+.ar-bubble{position:absolute;z-index:7;top:12vh;left:24vw;right:31vw;background:#fff;border:5px solid #1a1a1a;border-radius:22px;padding:12px 18px 14px;box-shadow:5px 5px 0 #1a1a1a;opacity:0;transition:opacity .3s}
+.arena.ready .ar-bubble{opacity:1}
+.ar-bubble::after{content:'';position:absolute;right:-30px;top:34px;border:16px solid #0000;border-left:30px solid #1a1a1a}
+.ar-bubble::before{content:'';position:absolute;right:-19px;top:39px;border:11px solid #0000;border-left:21px solid #fff;z-index:1}
+.ar-bubble.pop{animation:bubblePop .35s steps(4)}
+@keyframes bubblePop{from{transform:scale(.6)}}
+.ar-bubble .ar-log{font-size:clamp(14px,1.8vw,17px)}
+.ar-bubble .kind{display:inline-block;margin-top:6px;background:#1a1a1a;color:#ffe259;font-size:13px;padding:2px 10px;border-radius:10px}
+.ar-bubble h3{font:700 clamp(20px,2.6vw,28px)/1.45 Galmuri11,monospace;margin-top:6px}
+/* 은금성 답안 창 (왼쪽 아래 은금성을 가리킴) */
+.ar-dlg{left:auto;right:2vw;translate:none;width:auto;left:30vw;bottom:2vh;max-height:min(40vh,340px);border:5px solid #1a1a1a;border-radius:18px;padding:10px 12px;box-shadow:5px 5px 0 #1a1a1a;overflow:visible}
+.ar-dlg::after{content:'';position:absolute;left:-30px;bottom:40%;border:16px solid #0000;border-right:30px solid #1a1a1a}
+.ar-dlg::before{content:'';position:absolute;left:-19px;bottom:calc(40% + 5px);border:11px solid #0000;border-right:21px solid #fff;z-index:1}
+.ar-dlg>.ar-log{font-weight:700}
+.ar-dlg .ar-row{margin-top:4px}
+.ar-dlg .ar-opts,.ar-dlg .ar-info{border:3px solid #1a1a1a;border-radius:10px}
+.ar-say{border:3px solid #1a1a1a;border-radius:10px}
+.ar-say b{font-size:clamp(18px,2.4vw,22px)}
+/* 가운데 한서연 */
+.ar-girl{position:absolute;z-index:5;left:50%;top:22vh;translate:-50% 0;width:min(22vw,24vh,230px);text-align:center;opacity:0;transition:opacity .5s .2s}
+.arena.ready .ar-girl{opacity:1}
+.ar-girl img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 8%;border:5px solid #fff;outline:4px solid #ff6fa5;border-radius:50% 50% 16px 16px;background:radial-gradient(circle at 50% 35%,#fff6fb,#ffc2dc 60%,#ff8fbf);box-shadow:0 0 0 8px #ff6fa555,0 0 40px 10px #ff9ec4aa;animation:girlFloat 2.4s ease-in-out infinite}
+@keyframes girlFloat{50%{transform:translateY(-6px)}}
+.ar-gname{display:inline-block;margin-top:-14px;position:relative;background:#ff3f8a;color:#fff;font:700 15px Galmuri11;padding:3px 12px;border:3px solid #1a1a1a;border-radius:12px}
+.ar-gsay{position:absolute;left:50%;bottom:calc(100% + 12px);translate:-50% 0;width:max-content;max-width:min(40vw,320px);background:#fff0f6;border:3px solid #ff3f8a;border-radius:14px;padding:6px 12px;font-size:clamp(13px,1.6vw,16px);line-height:1.45;text-align:left}
+.ar-gsay::after{content:'';position:absolute;left:50%;top:100%;translate:-50% 0;border:9px solid #0000;border-top:12px solid #ff3f8a}
+.ar-gsay b{display:block;color:#ff3f8a;font-size:12px}
+.ar-gsay p{margin-top:3px;color:#444;font-size:clamp(12px,1.4vw,14px)}
+.ar-girl.react.yes img{animation:girlJump .5s steps(3) 2}
+.ar-girl.react.no img{animation:shakeX .4s 2}
+@keyframes girlJump{50%{transform:translateY(-18px) scale(1.04)}}
+@media(max-width:560px){
+  .ar-bubble{left:2vw;right:30vw;top:9vh;padding:8px 10px 10px;border-radius:14px}
+  .ar-bubble h3{font-size:17px}.ar-bubble .ar-log{font-size:12px}
+  .ar-bubble::after{right:-24px;top:20px;border-width:12px;border-left-width:24px}.ar-bubble::before{right:-14px;top:24px;border-width:8px;border-left-width:16px}
+  .ar-girl{left:auto;right:3vw;translate:none;top:auto;bottom:calc(46vh + 6px);width:26vw}
+  .ar-gsay{left:auto;right:0;translate:none;max-width:60vw}.ar-gsay p{display:none}
+  .ar-gsay::after{left:auto;right:20px;translate:none}
+  .ar-dlg{left:2vw;right:2vw;max-height:46vh;overflow:auto}
+  .ar-dlg::after,.ar-dlg::before{display:none}
+  .ar-card.me{bottom:calc(46vh + 6px);right:auto;left:2vw;min-width:0;width:44vw}
+  .ar-card.foe{top:4.5vh;left:2vw;min-width:0;width:52vw;padding-bottom:6px}.ar-card.foe b,.ar-card.foe small{font-size:15px!important}
+  .ar-bubble{top:14vh}
+}
+.m-only{display:none}
+.ar-girl{top:26vh}
+.ar-gsay{left:auto;right:calc(100% + 14px);bottom:auto;top:10%;translate:none;max-width:min(26vw,300px)}
+.ar-gsay::after{left:100%;top:18px;translate:none;border:9px solid #0000;border-left:12px solid #ff3f8a}
+@media(max-width:560px){
+  .m-only{display:block}
+  .ar-bubble{top:11vh}
+  .ar-girl{bottom:calc(46vh + 4px);width:24vw}
+  .ar-gsay{right:0;left:auto;top:auto;bottom:calc(100% + 8px);max-width:44vw;font-size:12px;padding:4px 8px}
+  .ar-gsay::after{left:auto;right:18px;top:100%;border:7px solid #0000;border-top:10px solid #ff3f8a}
+  .ar-card.me{width:56vw}
+}
+@media(min-width:561px){.ar-girl{top:36vh;width:min(20vw,22vh,220px)}}
+@media(max-width:560px){.ar-card.foe{top:0}.ar-bubble{top:15vh}}

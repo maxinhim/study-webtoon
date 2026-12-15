@@ -68,7 +68,6 @@ function buildArena(i, L){
       <div class="ar-roof"><i></i><i></i><i></i><i></i></div>
       <div class="ar-board"><small>선지서 아레나 · 기말 리그 ${i+1}라운드</small><b>은금성 <em>VS</em> 정반석</b><span>${S.stages[i].title}</span></div>
       <div class="ar-stands"><div class="ar-crowd"></div><div class="ar-banner l">금성 화이팅!</div><div class="ar-banner r">반석 사랑해 ♥</div></div>
-      <div class="ar-vip"><img src="${SPR.girl}" alt="한서연"><b>한서연</b><i>❤</i></div>
       <div class="ar-field">
         <div class="ar-lines"></div><div class="ar-emblem">📖</div>
         <div class="ar-pad foe"></div><div class="ar-pad me"></div>
@@ -80,7 +79,9 @@ function buildArena(i, L){
     </div>
     <div class="ar-flashes" id="arFlashes"></div>
     <div class="ar-top"><span>점수 <b id="score">0</b></span><span id="arTurn">1 / ${G.qs.length}턴</span><button data-menu>도망치기 ✕</button></div>
-    <div class="ar-dlg" id="arDlg"><p class="ar-log">관중석이 술렁인다…</p></div>
+    <div class="ar-girl" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
+    <div class="ar-bubble" id="arBubble"><p class="ar-log">관중석이 술렁인다…</p></div>
+    <div class="ar-dlg" id="arDlg"><p class="ar-log me">은금성: "서연 선배, 보고 계시죠…"</p></div>
   </div>`;
   document.querySelectorAll('.ar-mon img').forEach(im => pixelize(im, 200));
   const fl = $('arFlashes'); for(let k=0;k<14;k++){ const s = document.createElement('i'); s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*45}%;animation-delay:${Math.random()*3}s`; fl.append(s); }
@@ -88,8 +89,8 @@ function buildArena(i, L){
 
 function arSay(lines, after){
   // 대화창에 한 줄씩 타자 치듯 출력 (레트로 RPG 느낌)
-  const box = $('arDlg'); if(!box) return; let n = 0;
-  const step = () => { if(!$('arDlg')) return;
+  const box = $('arBubble'); if(!box) return; let n = 0;
+  const step = () => { if(!$('arBubble')) return;
     if(n >= lines.length) return after && after();
     const p = document.createElement('p'); p.className = 'ar-log'; box.innerHTML = ''; box.append(p);
     const t = lines[n++]; let c = 0;
@@ -113,8 +114,11 @@ function battleAsk(k, q, kind, body){
   $('arTurn').textContent = `${G.n+1} / ${G.qs.length}턴`;
   ['foe','hero'].forEach(id=>$(id).classList.remove('hit','lunge'));
   $('arDlg').classList.remove('answered'); ks('select_001',.6);
+  $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${pick(BT.ask)}"</p><span class="kind">${kind}</span><h3>${q[1]}</h3>`;
+  $('arBubble').classList.remove('pop'); void $('arBubble').offsetWidth; $('arBubble').classList.add('pop');
+  $('gsay').innerHTML = `<b>한서연</b>${pick(['금성아, 침착하게!','만화 내용 떠올려 봐!','할 수 있어!','반석아, 살살 해~'])}`;
   $('arDlg').innerHTML = `
-    <div class="ar-msg"><p class="ar-log foe">정반석: "${pick(BT.ask)}"</p><h3>${q[1]}</h3></div>
+    <p class="ar-log me">은금성의 답은?</p>
     <div class="ar-row">
       <div class="ar-opts t-${q[0]}">${body}</div>
       <div class="ar-info"><b>${G.n+1}/${G.qs.length}</b><p>문제타입</p><p class="r">/${kind}</p><div class="timer"><i id="clock"></i></div></div>
@@ -155,14 +159,15 @@ function battleAnswer(ok, msg){
       fx2('smoke_04','#hero',{size:240,color:'#999',ay:.5,to:1.8,dur:800,delay:120,ease:'ease-out'}); arSet('mehp',me); arPop('#hero','-'+Math.round(100/G.maxHp),'me');
       $('hearts').textContent = `${G.hearts*10}/ ${G.maxHp*10}`; SFX.btDrain(); fx.flash('#ff1744'); SFX.btBoo(); }, 280);
   }
-  $('arDlg').querySelector('.ar-log').textContent = log;
-  $('arDlg').querySelector('.ar-log').className = 'ar-log '+(ok?'me':'foe');
+  const bl = $('arBubble').querySelector('.ar-log'); bl.textContent = log; bl.className = 'ar-log '+(ok?'me':'foe');
   // 답을 고르면 선택지 창을 접고 해설과 '다음' 버튼을 그 자리에 보여 줌 (스크롤 없이 진행)
   const turn = G.n;
   setTimeout(()=>{ const dlg = $('arDlg'); if(!dlg || !$('feed') || !G || G.n!==turn) return;
     dlg.classList.add('answered');
-    $('feed').innerHTML = `<div class="ar-say ${ok?'yes':'no'}"><img src="${SPR.girl}" alt=""><div><b>한서연: ${ok?pick(BT.cheer):pick(BT.sigh)}</b>
-      ${ok?'':`<p class="ans">정답: ${right}</p>`}<p>${q[3]}</p></div>
+    $('gsay').innerHTML = `<b>한서연</b>${ok?pick(BT.cheer):pick(BT.sigh)}<p>${q[3]}</p>`;
+    $('girl').classList.remove('react'); void $('girl').offsetWidth; $('girl').classList.add('react', ok?'yes':'no'); $('girl').classList.remove(ok?'no':'yes');
+    $('feed').innerHTML = `<div class="ar-say ${ok?'yes':'no'}"><div><b>${ok?'정답! 공격 성공':'오답… 반격당했다'}</b>
+      ${ok?`<p>정반석에게 ${Math.round(100/G.qs.length)} 데미지!</p>`:`<p class="ans">정답: ${right}</p>`}<p class="m-only">${q[3]}</p></div>
       <button type="button" class="ar-next" data-next>${G.hearts && G.n+1<G.qs.length?'다음 턴 ▶':'결과 보기 ▶'}</button></div>`;
     dlg.scrollTop = 0; document.querySelector('[data-next]').focus({preventScroll:true}); ks(ok?'confirmation_001':'click_002',.6); }, 600);
 }
@@ -178,11 +183,15 @@ function battleEnd(i, win, pts, score, hearts, maxHp){
   const loser = ko ? '#foe' : !win ? '#hero' : null;
   if(loser){ ks('impactBell_heavy_000',.6); for(let k=0;k<4;k++) fx2('smoke_04',loser,{size:220,color:'#bbb',dx:(k-1.5)*50,ay:.7,move:[(k-1.5)*40,-120],to:1.8,dur:1100,delay:k*120,ease:'ease-out'});
     fx2('twirl_01',loser,{size:160,color:'#ffe259',ay:.1,spin:720,from:1,to:1,dur:1600,ease:'linear'}); }
-  if(ko) setTimeout(()=>{ for(let k=0;k<8;k++) fx2('symbol_01','.ar-vip',{size:60,color:'#ff6fa5',rot:0,move:[(Math.random()-.5)*200,-80-Math.random()*120],from:.6,to:1.2,dur:1200,delay:k*150,ease:'ease-out'}); }, 500);
+  if(ko) setTimeout(()=>{ for(let k=0;k<8;k++) fx2('symbol_01','#girl',{size:60,color:'#ff6fa5',rot:0,move:[(Math.random()-.5)*200,-80-Math.random()*120],from:.6,to:1.2,dur:1200,delay:k*150,ease:'ease-out'}); }, 500);
   const say = !win ? '금성아, 괜찮아? 만화 한 번 더 보고 다시 붙어 보자.' : ko ? `금성아, ${i+1}화 완벽했어. 오늘 진짜 멋있다!` : `아깝다! ${PASS}점 넘으면 반석이 KO야. 한 번만 더!`;
+  const gi = $('girl').querySelector('img'); if(ko) gi.src = SPR.girlWin;
+  $('girl').classList.add('react', ko?'yes':'no');
+  $('gsay').innerHTML = `<b>한서연</b>${say}`;
+  $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${ko?'으윽… 서연 선배… 오늘은 금성이가 멋있네요…':!win?'봤죠, 선배? 이게 제 실력입니다!':'휴… 겨우 버텼다!'}"</p>`;
   $('arDlg').innerHTML = `
     <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}</p>
-    <div class="ar-end"><div class="grade ${win?'':'f'}">${grade}</div><img src="${ko?SPR.girlWin:SPR.girl}" alt="한서연"><div><b>한서연: "${say}"</b>
+    <div class="ar-end"><div class="grade ${win?'':'f'}">${grade}</div><div><b>${ko?'정반석 KO! 승리!':!win?'은금성 KO… 패배':'판정승은 못 했다'}</b>
       <p>${i+1}화 배틀 <b>${pts}점</b> · ${ko?'해금 조건 달성! 한서연 호감도 상승 ❤':`${PASS}점 이상이어야 해금돼요.`}</p><p>게임 점수 ${score.toLocaleString()}</p></div></div>
     <div class="ar-endbtn">${ko && next?`<a class="ar-next" href="${S.page(i+2)}">${i+2}화 읽으러 가기 ▶</a>`:ko?`<a class="ar-next" href="#quiz">다른 시리즈 퀴즈 ▶</a>`:`<button class="ar-next" data-stage="${i}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
     <button class="ar-next ghost" data-menu>목록으로</button></div>`;
