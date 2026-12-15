@@ -10,7 +10,7 @@ const BT = {
   cheer:['금성아, 잘했어!','정확해!','오~ 정독했네?','멋있다, 은금성!'],
   sigh:['아깝다… 다시 보자.','이건 만화에 나왔잖아~','괜찮아, 다음 거 맞히자!']
 };
-const SPR = {hero:'assets/chars/s3_hero.jpg', foe:'assets/chars/s3_rival.jpg', girl:'assets/chars/s3_girl.jpg'};
+const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.jpg', girl:'assets/chars/s3_girl.jpg'};
 
 // 시즌 1(교회론·종말론)·시즌 2(계시록)를 모두 해금하면 그만큼 레벨업
 function heroLv(){
@@ -50,7 +50,7 @@ function buildArena(i, L){
         <div class="ar-lines"></div><div class="ar-emblem">📖</div>
         <div class="ar-pad foe"></div><div class="ar-pad me"></div>
         <div class="ar-mon foe" id="foe"><img src="${SPR.foe}" alt="정반석"></div>
-        <div class="ar-mon me" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
+        <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
         <div class="ar-card foe"><b>정반석</b><small>Lv.${i+1} 직진 라이벌</small>${hpBar('foehp',1)}</div>
         <div class="ar-card me"><b>은금성</b><small>Lv.${L.lv}</small>${hpBar('mehp',1)}<span id="hearts">HP ${L.hp} / ${L.hp}</span></div>
       </div>

@@ -358,3 +358,7 @@
 @keyframes vipJump{50%{translate:-50% -14px}}
 .arena .wt-onoma{z-index:22}
 @media(max-width:560px){.ar-vip{left:16%;top:calc(var(--fh) + 1vh)}.ar-vip b{display:none}.ar-card.me{top:36%}.ar-card.foe{top:9%}.ar-opts{grid-template-columns:1fr}.ar-card{font-size:11px}.ar-card b{font-size:18px}.ar-banner{font-size:15px}}
+/* 전신 일러스트(투명 PNG)는 동그라미 없이 발판 위에 세움 */
+.ar-mon.sprite{aspect-ratio:auto}
+.ar-mon.sprite img{border:0;border-radius:0;background:none;box-shadow:none;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 0 #0003)}
+.ar-mon.me.sprite{left:3%;top:auto;bottom:calc(100% - 56% - min(9vw,56px));width:min(62vw,54vh,440px);height:min(62vw,54vh,440px);z-index:1}
