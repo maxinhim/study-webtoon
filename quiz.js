@@ -87,8 +87,27 @@ const SYN = {
   btFoeAtk: () => { tone(120,0.15,'sawtooth',0,400); tone(90,0.3,'square',0.15,40); },
   btDrain: () => [0,1,2,3,4,5].forEach(i=>tone(1000-i*90,0.04,'square',0.3+i*0.06)),
   btWin: () => [[523,.12],[659,.12],[784,.12],[1047,.36],[988,.12],[1047,.5]].reduce((t,[f,d])=>(tone(f,d,'square',t),t+d),0),
+  btBlip: () => tone(1500,0.02,'square'),
+  btCrowd: d => { crowd(d||3, 0.5); for(let k=0;k<(d||3)*9;k++) noiseHit(Math.random()*(d||3), 0.03, 2500, 0.35); },
+  btCheer: () => { crowd(1.2, 0.35); for(let k=0;k<10;k++) noiseHit(Math.random()*1.1, 0.03, 2500, 0.3); },
+  btBoo: () => { tone(140,0.6,'sawtooth',0,110); tone(150,0.6,'sawtooth',0.02,115); },
   btFaint: () => { tone(900,0.9,'square',0,60); tone(450,0.9,'triangle',0.05,40); }
 };
+// 관중 함성(필터 거친 잡음)과 박수(짧은 잡음 펑)
+function noiseBuf(sec){ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); const b = ac.createBuffer(1, ac.sampleRate*sec, ac.sampleRate), d = b.getChannelData(0); for(let k=0;k<d.length;k++) d[k] = Math.random()*2-1; return b; }
+function noiseHit(when, dur, freq, vol){
+  if(snd.mute || !snd.vol) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime+when;
+  s.buffer = noiseBuf(dur); f.type = 'highpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(snd.vol*vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  s.connect(f).connect(g).connect(ac.destination); s.start(t);
+}
+function crowd(dur, vol){
+  if(snd.mute || !snd.vol) return; ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume();
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+  s.buffer = noiseBuf(dur); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.7;
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(snd.vol*vol, t+0.3); g.gain.setValueAtTime(snd.vol*vol, t+dur*0.6); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  s.connect(f).connect(g).connect(ac.destination); s.start(t);
+}
 const SFX = new Proxy(SYN,{get:(t,k)=>(...a)=>play(k)||t[k](...a)});
 const fx = {
   flash: c => { const e=document.createElement('div'); e.className='flash'; e.style.background=c; document.body.append(e); setTimeout(()=>e.remove(),400); },
