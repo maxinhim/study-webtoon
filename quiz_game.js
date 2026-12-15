@@ -23,8 +23,9 @@ const img = (k,who) => S.chars(k,who);
 let G = null, timer = null;
 const mix = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 function toMenu(){ location.hash==='#'+S.q ? showQuiz() : location.hash = S.q; }
-function quizStop(){ clearInterval(timer); G = null; }
-function bgmSync(){ const inQuiz = /^#quiz/.test(location.hash); BGM.song(/^#quizs/.test(location.hash) ? 'battle' : 'main');
+function quizStop(){ clearInterval(timer); G = null; if(typeof TrackBgm!=='undefined') TrackBgm.stop(); }
+function bgmSync(){ if(typeof TrackBgm!=='undefined'){ if(G && G.track && $('arena')){ BGM.stop(); return TrackBgm.play(G.track, G.rate); } TrackBgm.stop(); }
+  const inQuiz = /^#quiz/.test(location.hash); BGM.song(/^#quizs/.test(location.hash) ? 'battle' : 'main');
   if(inQuiz && !snd.mute && snd.bgm!==false && snd.vol) BGM.start(snd.vol); else BGM.stop(); }
 addEventListener('hashchange', bgmSync);
 document.addEventListener('pointerdown', bgmSync);
@@ -43,7 +44,7 @@ function showQuiz(){
   $('qbody').innerHTML = `<div class="wt wt-menu">${soundBar()}
     <div class="wt-title"><small>은금성의</small>${S.label}<br><b>${S.battle?'한서연 쟁탈전':'서바이벌'}</b></div>
     <p class="wt-sub wt-tabs">${Object.values(SET).map(x=>`<a class="wt-btn ${S===x?'':'ghost'}" href="#${x.q}">${x.tab}</a>`).join(' ')}</p>
-    <p class="wt-sub">${S.battle?`맞히면 공격, 틀리면 반격! 정반석 HP를 0으로 만들면 KO · 난이도가 높을수록 어렵고 빨라요 · 은금성 Lv.${heroLv().lv}`:'화마다 선배의 질문 8개 · 목숨 3개'}</p>
+    <p class="wt-sub">${S.battle?`맞히면 공격, 틀리면 반격! 정반석 HP를 0으로 만들면 KO · 난이도가 높을수록 어렵고 빨라요 · 은금성 ${LV(heroLv().lv)}`:'화마다 선배의 질문 8개 · 목숨 3개'}</p>
     <div class="wt-eps">${S.stages.map((s,i)=>{const open = read.has(S.read(i+1)) && canView(SE,i+1), ok = S.cleared.has(i);
       return `<button class="wt-ep ${open?'':'locked'} ${ok?'ok':''}" ${open?`data-stage="${i}"`:`data-read="${i+1}"`}>
         <img src="images/${S.pg}${i+1}_01.jpg" loading="lazy" alt=""><span class="no">${i+1}화</span>
@@ -64,7 +65,8 @@ function start(i, tier){
 function ask(){
   const k = G.i, q = G.qs[G.n], [type,text,data] = q;
   G.lock = false; G.picked = []; G.left = null;
-  G.time = G.max = Math.round(((type==='s'||type==='m') ? 60 : type==='t' ? 40 : 25) * (G.tmul||1)) + (G.bonus||0);
+  const ti = (type==='s'||type==='m') ? 2 : type==='t' ? 1 : 0;
+  G.time = G.max = (G.sec ? G.sec[ti] : [25,40,60][ti]) + (G.bonus||0);
   const kind = {c:'객관식',o:'O / X',t:'초성 퀴즈',s:'순서대로 터치',m:'짝 맞추기'}[type];
   let body = '';
   if(type==='c') body = mix(data).map((c,j)=>`<button class="wt-opt" data-a="${encodeURIComponent(c)}"><kbd>${'ABCD'[j]}</kbd>${c}</button>`).join('');
@@ -98,6 +100,7 @@ function runClock(){
     G.time -= 0.1;
     const c = $('clock'); if(c){ c.style.width = G.time/G.max*100+'%'; c.classList.toggle('low',G.time<6) }
     const c2 = $('clock2'); if(c2) c2.style.width = G.time/G.max*100+'%';
+    const sl = $('secLeft'); if(sl) sl.textContent = Math.max(0, Math.ceil(G.time));
     if(G.time<6 && Math.abs(G.time-Math.round(G.time))<0.05) SFX.tick();
     if(G.time<=0) answer(false,'시간 초과!');
   },100);
@@ -142,7 +145,7 @@ function answer(ok, msg){
 function next(){
   if(!G.hearts) return finish(false);
   if(S.battle){ if(G.correct>=G.hits) return finish(true);
-    if(++G.n >= G.qs.length) G.qs.push(...mix(S.stages[G.i].q)); return ask(); }
+    if(++G.n >= G.qs.length) G.qs.push(...mix(G.set)); return ask(); }
   if(++G.n >= G.qs.length) return finish(true);
   ask();
 }

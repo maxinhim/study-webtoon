@@ -1,5 +1,6 @@
 // 화별 점수 · 해금 진행도 · 로그인
 const PASS = 95;
+const LV = n => 'LV.' + String(n).padStart(2,'0');   // 레벨 표기: LV.00
 const ALL_KEYS = [...EPISODES.map((_,i)=>'r'+(i+1)), ...CHURCH.map((_,i)=>'c'+(i+1)), ...SEOJI.map((_,i)=>'s'+(i+1))];
 const Score = {
   data: load('scores') || {},
@@ -31,7 +32,7 @@ const Rank = {
     // 은금성 레벨 순위 (leaderboard 가 level 을 돌려주면 레벨, 아직 예전 함수면 달성도 %)
     box.innerHTML = (data||[]).length ? data.map((r,i) => { const lv = r.level != null ? Math.min(99, Math.max(1, r.level)) : null, pct = Math.round(r.cleared/total*100);
       return `<div class="rk ${i<3?'rk-top':''} ${r.nickname===me?'me':''}"><b class="rk-no">${i+1}</b><span class="rk-nm">${esc(r.nickname)}</span>
-        <div class="rk-bar"><i style="width:${lv!=null?lv/99*100:pct}%"></i></div><em>${lv!=null?'Lv.'+lv:pct+'%'}</em></div>`; }).join('') : '<p class="rk-empty">아직 순위가 없어요. 첫 번째 주인공이 되어 보세요!</p>';
+        <div class="rk-bar"><i style="width:${lv!=null?lv/99*100:pct}%"></i></div><em>${lv!=null?LV(lv):pct+'%'}</em></div>`; }).join('') : '<p class="rk-empty">아직 순위가 없어요. 첫 번째 주인공이 되어 보세요!</p>';
   }
 };
 

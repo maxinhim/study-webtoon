@@ -15,21 +15,33 @@ const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', f
 // 시즌 1(교회론·종말론)·시즌 2(계시록)를 모두 해금하면 그만큼 레벨업
 // 난이도: 높을수록 어려운 문제·짧은 시간·높은 정반석 레벨·강한 이펙트, 잡으면 은금성 레벨이 더 많이 오름
 const TIERS = [
-  {n:'루키', foe:1, hits:6, t:1, gain:1, d:1},
-  {n:'프로', foe:20, hits:7, t:.8, gain:2, d:1.5},
-  {n:'챔피언', foe:40, hits:8, t:.65, gain:3, d:2},
-  {n:'마스터', foe:60, hits:9, t:.5, gain:4, d:2.5},
-  {n:'전설', foe:99, hits:10, t:.4, gain:5, d:3}];
+  // sec: 문제 유형별 제한시간(초) [객관식·OX, 초성, 순서·짝맞추기]
+  {n:'루키', foe:1, hits:4, sec:[25,40,60], gain:1},
+  {n:'프로', foe:20, hits:5, sec:[17,28,42], gain:2},
+  {n:'챔피언', foe:40, hits:5, sec:[12,20,30], gain:3},
+  {n:'마스터', foe:60, hits:5, sec:[8,14,21], gain:4},
+  {n:'전설', foe:99, hits:5, sec:[5,9,14], gain:5}];
+// 화마다 문제를 쉬운 것부터 정렬해 난이도 수만큼 나눔 → 난이도끼리 문제가 겹치지 않음
+const tierSet = (i, tier) => { const qs = S.stages[i].q.map((q,k)=>[qDiff(q),k,q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
+  const n = Math.ceil(qs.length/TIERS.length); return qs.slice((tier-1)*n, tier*n); };
 const MAXLV = 99;
+// 배틀 BGM: 칩튠 모음집에서 자른 12곡. 같은 화에서는 난이도마다, 같은 난이도에서는 화마다 다른 곡(13화만 1화와 겹침)
+const TRACKS = 12;
+const trackOf = (i, tier) => (i + (tier-1)*5) % TRACKS + 1;
+const TrackBgm = { a:null, cur:0,
+  play(n, rate){ if(this.cur !== n){ this.stop(); this.a = new Audio(`assets/bgm/track${String(n).padStart(2,'0')}.m4a`); this.a.loop = true; this.cur = n; }
+    this.a.preservesPitch = false; this.a.playbackRate = rate; this.a.volume = Math.min(1, (snd.vol||0)*.75);
+    if(!snd.mute && snd.bgm!==false && snd.vol) this.a.play().catch(()=>{}); else this.a.pause(); },
+  stop(){ if(this.a){ this.a.pause(); this.a = null; } this.cur = 0; } };
 const qDiff = q => q[4] || {o:1, c:1, t:2, s:2, m:2}[q[0]];
 const bestTier = i => Score.get('st'+(i+1)) || (Score.ok('s'+(i+1)) ? 1 : 0);
 function tierPick(i){
   document.querySelector('.wt-pick')?.remove();
   const best = bestTier(i), m = document.createElement('div'); m.className = 'wt-pick';
-  m.innerHTML = `<div class="wt-pickbox"><h3>${i+1}화 · 난이도 선택</h3><p>정반석을 잡을 때마다 은금성 레벨이 올라요 (최대 Lv.${MAXLV})</p>
+  m.innerHTML = `<div class="wt-pickbox"><h3>${i+1}화 · 난이도 선택</h3><p>정반석을 잡을 때마다 은금성 레벨이 올라요 (최대 ${LV(MAXLV)})</p>
     ${TIERS.map((t,k)=>{ const open = k <= best;
       return `<button class="wt-tier t${k+1} ${open?'':'locked'}" ${open?`data-stage="${i}" data-tier="${k+1}"`:'disabled'}>
-        <b>${t.n}</b><span>정반석 Lv.${t.foe} · HP ${t.hits*10} · 시간 ×${t.t}</span><em>${open?`승리 시 Lv +${t.gain}`:'🔒 이전 난이도 격파'}</em></button>`; }).join('')}
+        <b>${t.n}</b><span>정반석 ${LV(t.foe)} · HP ${t.hits*10} · 객관식 ${t.sec[0]}초</span><em>${open?`승리 시 레벨 +${t.gain}`:'🔒 이전 난이도 격파'}</em></button>`; }).join('')}
     <button class="wt-btn ghost" data-pickx>닫기</button></div>`;
   document.querySelector('.wt-menu').append(m);
 }
@@ -38,7 +50,7 @@ function heroLv(){
   // 시작 레벨: 시즌 1·2 해금 보너스, 이후 정반석을 잡을 때마다 오른 레벨(점수 'lv'로 저장·랭킹 반영)
   const base = 1 + (done(SERIES.church)?1:0) + (done(SERIES.rev)?1:0);
   const lv = Math.min(MAXLV, Math.max(base, Score.get('lv')||0));
-  const hp = Math.min(8, 3 + Math.floor(lv/12)), bonus = Math.min(15, Math.floor(lv/4)), crit = Math.min(.5, lv*.006);
+  const hp = Math.min(8, 3 + Math.floor(lv/12)), bonus = Math.min(5, Math.floor(lv/20)), crit = Math.min(.5, lv*.006);
   return {lv, hp, bonus, crit, perks:`HP ${hp*10} · 제한시간 +${bonus}초 · 치명타 ${Math.round(crit*100)}%`};
 }
 // ---------- Kenney CC0 이펙트·효과음 ----------
@@ -73,9 +85,9 @@ function blackout(mid, done){
 function battleStart(i){
   const L = heroLv();
   const T = TIERS[(G.tier||1)-1];
-  const pool = S.stages[i].q.map(q=>[Math.abs(qDiff(q)-T.d)+Math.random()*1.2, q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const pool = mix(tierSet(i, G.tier||1));
   Object.assign(G, {lv:L.lv, maxHp:L.hp, hearts:L.hp, bonus:L.bonus, crit:L.crit, correct:0, wasOk:Score.ok('s'+(i+1)),
-    T, hits:T.hits, tmul:T.t, qs:[...pool, ...mix(pool)]});
+    T, hits:T.hits, sec:T.sec, set:pool, qs:[...pool]});
   BGM.stop();
   ks('zapThreeToneUp',.8);
   blackout(() => { buildArena(i, L); }, () => { SFX.btCrowd(3.2); arIntro(i, L); });
@@ -94,13 +106,13 @@ function buildArena(i, L){
       <div class="ar-board"><b>은금성 <em>VS</em> 정반석</b></div>
       <div class="ar-hang"><small>선지서 아레나 · ${G.T.n}</small><b>${S.stages[i].title}</b></div>
       <i class="ar-shadow foe"></i><i class="ar-shadow me"></i>
-      <div class="ar-mon foe sprite" id="foe"><img src="${SPR.foe}" alt="정반석"></div>
+      <div class="ar-mon foe sprite" id="foe"><div class="ar-tierbadge t${G.tier||1}"><small>난이도</small>${G.T.n}</div><img src="${SPR.foe}" alt="정반석"></div>
       <div class="ar-girl full" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
       <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
     </div>
     <div class="ar-flashes" id="arFlashes"></div>
-    <div class="ar-card foe"><b>정반석</b><small>:L${G.T.foe}</small>${hpBar('foehp',1)}<span id="foeHpTxt">${G.hits*10}/ ${G.hits*10}</span></div>
-    <div class="ar-card me"><b>은금성</b><small id="meLv">:L${L.lv}</small>${hpBar('mehp',1)}<span id="hearts">${L.hp*10}/ ${L.hp*10}</span><div class="ar-xp"><i id="clock2"></i></div></div>
+    <div class="ar-card foe"><b>정반석</b><small> ${LV(G.T.foe)}</small>${hpBar('foehp',1)}<span id="foeHpTxt">${G.hits*10}/ ${G.hits*10}</span></div>
+    <div class="ar-card me"><b>은금성</b><small id="meLv"> ${LV(L.lv)}</small>${hpBar('mehp',1)}<span id="hearts">${L.hp*10}/ ${L.hp*10}</span><div class="ar-xp"><i id="clock2"></i></div></div>
     <div class="ar-top"><span>점수 <b id="score">0</b></span><span id="arTurn">1턴</span><button data-menu>도망치기 ✕</button></div>
     <div class="ar-bubble" id="arBubble"><p class="ar-log">관중석이 술렁인다…</p></div>
     <div class="ar-dlg" id="arDlg"><p class="ar-log me">은금성: "서연 선배, 보고 계시죠…"</p></div>
@@ -123,10 +135,10 @@ function arSay(lines, after){
 function arIntro(i, L){
   $('arWorld').classList.add('intro');
   setTimeout(()=>{ $('arena') && $('arena').classList.add('ready');
-    if(!snd.mute && snd.bgm!==false && snd.vol){ BGM.song('battle'); BGM.start(snd.vol); }
+    if(G){ G.track = trackOf(i, G.tier||1); G.rate = 1 + ((G.tier||1)-1)*.04; BGM.stop(); TrackBgm.play(G.track, G.rate); }
     fx2('flare_01','#foe',{size:300,color:'#ffe259',to:2,dur:700}); fx2('circle_02','#foe',{size:180,color:'#8fd3ff',to:2.2,dur:700,delay:100});
     ks('threeTone1',.7);
-    arSay([`${G.T.n} 정반석(Lv.${G.T.foe})이 승부를 걸어 왔다!`, `은금성 Lv.${L.lv}  ${L.perks}`, `가라, 은금성!`], ()=>ask());
+    arSay([`${G.T.n} 정반석(${LV(G.T.foe)})이 승부를 걸어 왔다!`, `은금성 ${LV(L.lv)}  ${L.perks}`, `가라, 은금성!`], ()=>ask());
   }, 3300);
 }
 
@@ -143,7 +155,7 @@ function battleAsk(k, q, kind, body){
     <p class="ar-log me">은금성의 답은?</p>
     <div class="ar-row">
       <div class="ar-opts t-${q[0]}">${body}</div>
-      <div class="ar-info"><b>명중 ${G.correct}/${G.hits}</b><p>문제타입</p><p class="r">/${kind}</p><div class="timer"><i id="clock"></i></div></div>
+      <div class="ar-info"><b>명중 ${G.correct}/${G.hits}</b><p>${kind}</p><p class="r ar-sec"><b id="secLeft">${Math.ceil(G.max)}</b>초</p><div class="timer"><i id="clock"></i></div></div>
     </div>
     <div id="feed"></div>`;
   runClock();
@@ -202,7 +214,7 @@ function battleAnswer(ok, msg){
 function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
   const ko = win && pts>=PASS, next = i<S.stages.length-1, miss = maxHp-hearts;
   const grade = !win ? 'F' : miss===0 ? 'S' : miss===1 ? 'A' : 'B';
-  BGM.stop();
+  BGM.stop(); TrackBgm.stop();
   if(!$('arena')) return;
   const a = $('arena'); a.classList.add(ko?'win':win?'draw':'lose');
   if(ko){ const fi = $('foe').querySelector('img'); fi.src = SPR.foeKO; delete fi.dataset.px; pixelize(fi, 240); $('foe').classList.add('ko'); } if(!win) $('hero').classList.add('down');
@@ -219,14 +231,14 @@ function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
   const oldLv = st.lv||1, nl = ko ? Math.min(MAXLV, oldLv + T.gain) : oldLv, up = nl > oldLv;
   if(ko){ arSet('foehp',0); $('foeHpTxt').textContent = `0/ ${(st.hits||TIERS[(st.tier||1)-1].hits)*10}`; Score.set('lv', nl); if((st.tier||1) > prevBest) Score.set('st'+(i+1), st.tier||1); }
   const newTier = ko && (st.tier||1) > prevBest && (st.tier||1) < TIERS.length;
-  if(up) setTimeout(()=>{ if(!$('meLv')) return; $('meLv').textContent = ':L'+nl; $('meLv').parentNode.classList.add('lvup');
+  if(up) setTimeout(()=>{ if(!$('meLv')) return; $('meLv').textContent = ' '+LV(nl); $('meLv').parentNode.classList.add('lvup');
     ks('powerUp2',.8); fx2('star_06','#hero',{size:320,color:'#ffe259',to:2,dur:700}); burstFx('#hero','#ffe259',8); arPop('#hero','LEVEL UP!','me'); }, 1400);
   $('gsay').innerHTML = `<b>한서연</b>${say}`;
   $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${ko?'으윽… 서연 선배… 오늘은 금성이가 멋있네요…':!win?'봤죠, 선배? 이게 제 실력입니다!':'휴… 겨우 버텼다!'}"</p>`;
   $('arDlg').innerHTML = `
-    <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}${up?` 은금성 Lv.${oldLv} → Lv.${nl}!`:ko&&oldLv>=MAXLV?' 은금성은 이미 최고 레벨(99)!':''}</p>
+    <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}${up?` 은금성 ${LV(oldLv)} → ${LV(nl)}!`:ko&&oldLv>=MAXLV?' 은금성은 이미 최고 레벨(99)!':''}</p>
     <div class="ar-end"><div class="grade ${win?'':'f'}">${grade}</div><div><b>${ko?'정반석 KO! 승리!':!win?'은금성 KO… 패배':'판정승은 못 했다'}</b>
-      <p>${i+1}화 · ${T.n}(정반석 Lv.${T.foe}) · ${ko?`${!st.wasOk&&next?`${i+2}화 해금! `:''}${newTier?`${TIERS[st.tier].n} 난이도 열림! `:''}한서연 호감도 상승 ❤`:'정반석 HP를 0으로 만들어야 이겨요.'}</p><p>게임 점수 ${score.toLocaleString()}</p></div></div>
-    <div class="ar-endbtn">${ko?`${(st.tier||1)<TIERS.length?`<button class="ar-next" data-stage="${i}" data-tier="${(st.tier||1)+1}">${TIERS[st.tier||1].n} 도전 ▶</button>`:''}<button class="ar-next ${(st.tier||1)<TIERS.length?'ghost':''}" data-stage="${i}" data-tier="${st.tier||1}">한 번 더 (Lv +${T.gain})</button>${next?`<a class="ar-next ghost" href="${S.page(i+2)}">${i+2}화 읽기</a>`:''}`:`<button class="ar-next" data-stage="${i}" data-tier="${st.tier||1}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
+      <p>${i+1}화 · ${T.n}(정반석 ${LV(T.foe)}) · ${ko?`${!st.wasOk&&next?`${i+2}화 해금! `:''}${newTier?`${TIERS[st.tier].n} 난이도 열림! `:''}한서연 호감도 상승 ❤`:'정반석 HP를 0으로 만들어야 이겨요.'}</p><p>게임 점수 ${score.toLocaleString()}</p></div></div>
+    <div class="ar-endbtn">${ko?`${(st.tier||1)<TIERS.length?`<button class="ar-next" data-stage="${i}" data-tier="${(st.tier||1)+1}">${TIERS[st.tier||1].n} 도전 ▶</button>`:''}<button class="ar-next ${(st.tier||1)<TIERS.length?'ghost':''}" data-stage="${i}" data-tier="${st.tier||1}">한 번 더 (레벨 +${T.gain})</button>${next?`<a class="ar-next ghost" href="${S.page(i+2)}">${i+2}화 읽기</a>`:''}`:`<button class="ar-next" data-stage="${i}" data-tier="${st.tier||1}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
     <button class="ar-next ghost" data-menu>목록으로</button></div>`;
 }
