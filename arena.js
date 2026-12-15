@@ -10,7 +10,7 @@ const BT = {
   cheer:['금성아, 잘했어!','정확해!','오~ 정독했네?','멋있다, 은금성!'],
   sigh:['아깝다… 다시 보자.','이건 만화에 나왔잖아~','괜찮아, 다음 거 맞히자!']
 };
-const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', foeKO:'assets/chars/s3_rival_ko.png', girl:'assets/chars/s3_girl.png', girlWin:'assets/chars/s3_girl_win.png'};
+const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', foeKO:'assets/chars/s3_rival_ko.png', girl:'assets/chars/s3_girl_full.png', girlWin:'assets/chars/s3_girl_win.png'};
 
 // 시즌 1(교회론·종말론)·시즌 2(계시록)를 모두 해금하면 그만큼 레벨업
 function heroLv(){
@@ -70,7 +70,7 @@ function buildArena(i, L){
       <div class="ar-board"><small>선지서 아레나 · ${i+1}라운드</small><b>은금성 <em>VS</em> 정반석</b><span>${S.stages[i].title}</span></div>
       <i class="ar-shadow foe"></i><i class="ar-shadow me"></i>
       <div class="ar-mon foe sprite" id="foe"><img src="${SPR.foe}" alt="정반석"></div>
-      <div class="ar-girl" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
+      <div class="ar-girl full" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
       <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
     </div>
     <div class="ar-flashes" id="arFlashes"></div>
@@ -181,7 +181,7 @@ function battleEnd(i, win, pts, score, hearts, maxHp){
     fx2('twirl_01',loser,{size:160,color:'#ffe259',ay:.1,spin:720,from:1,to:1,dur:1600,ease:'linear'}); }
   if(ko) setTimeout(()=>{ for(let k=0;k<8;k++) fx2('symbol_01','#girl',{size:60,color:'#ff6fa5',rot:0,move:[(Math.random()-.5)*200,-80-Math.random()*120],from:.6,to:1.2,dur:1200,delay:k*150,ease:'ease-out'}); }, 500);
   const say = !win ? '금성아, 괜찮아? 만화 한 번 더 보고 다시 붙어 보자.' : ko ? `금성아, ${i+1}화 완벽했어. 오늘 진짜 멋있다!` : `아깝다! ${PASS}점 넘으면 반석이 KO야. 한 번만 더!`;
-  const gi = $('girl').querySelector('img'); if(ko) gi.src = SPR.girlWin;
+  const gi = $('girl').querySelector('img'); /* 전신 이미지는 승리 장면에서도 그대로 */
   $('girl').classList.add('react', ko?'yes':'no');
   $('gsay').innerHTML = `<b>한서연</b>${say}`;
   $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${ko?'으윽… 서연 선배… 오늘은 금성이가 멋있네요…':!win?'봤죠, 선배? 이게 제 실력입니다!':'휴… 겨우 버텼다!'}"</p>`;
