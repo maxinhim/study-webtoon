@@ -708,3 +708,12 @@
 .ar-mon.foe.ko .ar-tierbadge{display:none}
 .ar-sec{font:700 16px Galmuri11,monospace}.ar-sec b{font-size:26px;color:#d32f2f}
 @media not ((min-aspect-ratio:5/4) and (min-width:900px)){.ar-tierbadge{font-size:15px;border-width:2px}}
+/* 난이도 배지: 정반석 발밑 */
+.ar-tierbadge{bottom:auto;top:100%;translate:-50% 6px;animation:none;font-size:clamp(16px,3vh,30px)}
+.arena.v6 .ar-mon.foe{z-index:4}
+/* PC: 정반석을 원형 무대 오른쪽 위에 세움 */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  .arena.v6 .ar-mon.foe{right:21%;width:22vh;bottom:25%}
+  .arena.v6 .ar-shadow.foe{right:20.5%;width:24vh;bottom:24%}
+  .arena.v6 .ar-girl.full{left:51%;bottom:27%}
+}
