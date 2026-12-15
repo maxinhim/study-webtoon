@@ -717,3 +717,50 @@
   .arena.v6 .ar-shadow.foe{right:20.5%;width:24vh;bottom:24%}
   .arena.v6 .ar-girl.full{left:51%;bottom:27%}
 }
+/* 각성한 정반석(난이도 2~5): 기운까지 담긴 큰 그림을 몸 크기에 맞춰 배치 */
+.ar-mon.foe.aura img{width:143%;max-width:none;margin:0 0 -11.4% -21.5%}
+/* ---------- 라운드 결과 모달 ---------- */
+.ar-result{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:#000a;opacity:0;transition:opacity .35s;font-family:Galmuri11,sans-serif}
+.ar-result.on{opacity:1}
+.rs-rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;translate:-50% -50%;pointer-events:none;opacity:.35;
+  background:repeating-conic-gradient(#ffd00055 0 8deg,#0000 8deg 20deg);animation:rsSpin 14s linear infinite}
+.ar-result.lose .rs-rays{background:repeating-conic-gradient(#5a6bff33 0 8deg,#0000 8deg 20deg)}
+@keyframes rsSpin{to{rotate:360deg}}
+.rs-box{position:relative;width:min(560px,92vw);max-height:92vh;overflow:auto;background:#fbf7ec;border:5px solid #1a1a1a;border-radius:18px;padding:34px 26px 22px;text-align:center;
+  box-shadow:0 10px 0 #1a1a1a,0 0 60px #ffd00088;scale:.6;transition:scale .45s cubic-bezier(.2,1.6,.4,1)}
+.ar-result.lose .rs-box{box-shadow:0 10px 0 #1a1a1a,0 0 60px #5a6bff66}
+.ar-result.on .rs-box{scale:1}
+.rs-ribbon{position:absolute;left:50%;top:-24px;translate:-50% 0;white-space:nowrap;padding:8px 34px;font:700 clamp(20px,3.2vw,30px) Galmuri11,sans-serif;letter-spacing:2px;color:#3a2500;
+  background:linear-gradient(#ffe98a,#ffc400);border:4px solid #1a1a1a;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+.ar-result.lose .rs-ribbon{background:linear-gradient(#c7cdf5,#8c96d8);color:#14193d}
+.rs-box h2{font-size:clamp(24px,4vw,36px);margin:6px 0 4px}
+.rs-sub{font-size:14px;color:#555;margin:0 0 14px}
+.rs-tier{font-weight:700;padding:1px 8px;border-radius:6px;color:#fff;background:#2e7d32}
+.rs-tier.t2{background:#1565c0}.rs-tier.t3{background:#e65100}.rs-tier.t4{background:#7b1fa2}.rs-tier.t5{background:#c79100}
+.rs-row{display:flex;gap:18px;align-items:center;justify-content:center;margin-bottom:16px}
+.rs-row .grade{width:84px;height:84px;display:grid;place-items:center;font:700 54px 'Black Han Sans',sans-serif;background:#ffe259;border:4px solid #1a1a1a;rotate:-6deg;box-shadow:4px 4px 0 #1a1a1a}
+.rs-row .grade.f{background:#ccc}
+.rs-row ul{list-style:none;margin:0;padding:0;text-align:left;min-width:190px}
+.rs-row li{display:flex;justify-content:space-between;gap:16px;padding:4px 0;border-bottom:2px dashed #ddd;font-size:15px}
+.rs-row li b{font-size:18px}
+.rs-exp{display:flex;align-items:center;gap:12px;background:#1a1a1a;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.rs-lv{color:#fff;text-align:left;min-width:86px}.rs-lv small{display:block;font-size:11px;opacity:.7}
+.rs-lv b{display:inline-block;font-size:26px;color:#ffe259}
+.rs-lv b.pop{animation:rsPop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes rsPop{0%{scale:1}40%{scale:1.8;color:#fff;text-shadow:0 0 18px #ffd000}100%{scale:1}}
+.rs-bar{position:relative;flex:1;height:24px;background:#333;border:3px solid #fff;border-radius:12px;overflow:hidden}
+.rs-bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#4fc3f7,#7cff6b,#ffe259);box-shadow:0 0 12px #ffe259;transition:width .8s ease}
+.ar-result.lose .rs-bar i{background:#8c96d8;box-shadow:none}
+.rs-bar em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff;text-shadow:0 1px 2px #000}
+.rs-unlock{margin:0 0 8px;font-weight:700;color:#c2185b;font-size:16px;animation:arBlink .5s steps(2) 6}
+.rs-say{font-size:13px;color:#666;margin:0 0 14px}
+.ar-result .ar-endbtn{justify-content:center}
+.rs-lvup{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;text-align:center;opacity:0}
+.rs-lvup b{font:700 clamp(54px,11vw,120px)/1 'Black Han Sans',Galmuri11,sans-serif;letter-spacing:4px;
+  background:linear-gradient(#fff6b0,#ffd000 50%,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #3a2500;filter:drop-shadow(0 6px 0 #1a1a1a) drop-shadow(0 0 24px #ffd000)}
+.rs-lvup span{font:700 clamp(20px,3vw,30px) Galmuri11,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #ffd000}
+.rs-lvup.show{animation:rsLvup 1.25s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes rsLvup{0%{opacity:0;scale:.2;rotate:-12deg}25%{opacity:1;scale:1.15;rotate:3deg}45%{scale:1;rotate:0deg}80%{opacity:1}100%{opacity:0;scale:1.1;translate:0 -30px}}
+@media (max-width:560px){.rs-box{padding:30px 14px 16px}.rs-row .grade{width:64px;height:64px;font-size:40px}.rs-row li{font-size:13px}}
+.rs-box{overflow:visible;max-height:none}
+.ar-result{overflow:auto;padding:30px 0}

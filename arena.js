@@ -10,7 +10,7 @@ const BT = {
   cheer:['금성아, 잘했어!','정확해!','오~ 정독했네?','멋있다, 은금성!'],
   sigh:['아깝다… 다시 보자.','이건 만화에 나왔잖아~','괜찮아, 다음 거 맞히자!']
 };
-const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', foeKO:'assets/chars/s3_rival_ko.png', girl:'assets/chars/s3_girl_full.png', girlWin:'assets/chars/s3_girl_win.png', girlYes:'assets/chars/s3_girl_yes.png', girlNo:'assets/chars/s3_girl_no.png'};
+const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', foeKO:'assets/chars/s3_rival_ko.png', girl:'assets/chars/s3_girl_full.png', girlWin:'assets/chars/s3_girl_win.png', girlYes:'assets/chars/s3_girl_yes.png', girlNo:'assets/chars/s3_girl_no.png', foeT:[null,null,'assets/chars/s3_rival_t2.png','assets/chars/s3_rival_t3.png','assets/chars/s3_rival_t4.png','assets/chars/s3_rival_t5.png']};
 
 // 시즌 1(교회론·종말론)·시즌 2(계시록)를 모두 해금하면 그만큼 레벨업
 // 난이도: 높을수록 어려운 문제·짧은 시간·높은 정반석 레벨·강한 이펙트, 잡으면 은금성 레벨이 더 많이 오름
@@ -106,7 +106,7 @@ function buildArena(i, L){
       <div class="ar-board"><b>은금성 <em>VS</em> 정반석</b></div>
       <div class="ar-hang"><small>선지서 아레나 · ${G.T.n}</small><b>${S.stages[i].title}</b></div>
       <i class="ar-shadow foe"></i><i class="ar-shadow me"></i>
-      <div class="ar-mon foe sprite" id="foe"><div class="ar-tierbadge t${G.tier||1}"><small>난이도</small>${G.T.n}</div><img src="${SPR.foe}" alt="정반석"></div>
+      <div class="ar-mon foe sprite ${(G.tier||1)>1?'aura':''}" id="foe"><div class="ar-tierbadge t${G.tier||1}"><small>난이도</small>${G.T.n}</div><img src="${SPR.foeT[G.tier||1]||SPR.foe}" alt="정반석"></div>
       <div class="ar-girl full" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
       <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
     </div>
@@ -117,7 +117,7 @@ function buildArena(i, L){
     <div class="ar-bubble" id="arBubble"><p class="ar-log">관중석이 술렁인다…</p></div>
     <div class="ar-dlg" id="arDlg"><p class="ar-log me">은금성: "서연 선배, 보고 계시죠…"</p></div>
   </div>`;
-  document.querySelectorAll('.ar-mon img').forEach(im => pixelize(im, 220));
+  document.querySelectorAll('.ar-mon img').forEach(im => pixelize(im, im.closest('.aura') ? 320 : 220));
   const fl = $('arFlashes'); for(let k=0;k<14;k++){ const s = document.createElement('i'); s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*45}%;animation-delay:${Math.random()*3}s`; fl.append(s); }
 }
 function arSay(lines, after){
@@ -217,7 +217,7 @@ function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
   BGM.stop(); TrackBgm.stop();
   if(!$('arena')) return;
   const a = $('arena'); a.classList.add(ko?'win':win?'draw':'lose');
-  if(ko){ const fi = $('foe').querySelector('img'); fi.src = SPR.foeKO; delete fi.dataset.px; pixelize(fi, 240); $('foe').classList.add('ko'); } if(!win) $('hero').classList.add('down');
+  if(ko){ const fi = $('foe').querySelector('img'); fi.src = SPR.foeKO; delete fi.dataset.px; pixelize(fi, 240); $('foe').classList.remove('aura'); $('foe').classList.add('ko'); } if(!win) $('hero').classList.add('down');
   setTimeout(()=>{ ko ? (SFX.btWin(), SFX.btCrowd(2.5), ks('powerUp2',.7,700)) : (SFX.btFaint(), ks('phaserDown3',.8)); }, 300);
   const loser = ko ? '#foe' : !win ? '#hero' : null;
   if(loser){ ks('impactBell_heavy_000',.6); for(let k=0;k<4;k++) fx2('smoke_04',loser,{size:220,color:'#bbb',dx:(k-1.5)*50,ay:.7,move:[(k-1.5)*40,-120],to:1.8,dur:1100,delay:k*120,ease:'ease-out'});
@@ -231,14 +231,39 @@ function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
   const oldLv = st.lv||1, nl = ko ? Math.min(MAXLV, oldLv + T.gain) : oldLv, up = nl > oldLv;
   if(ko){ arSet('foehp',0); $('foeHpTxt').textContent = `0/ ${(st.hits||TIERS[(st.tier||1)-1].hits)*10}`; Score.set('lv', nl); if((st.tier||1) > prevBest) Score.set('st'+(i+1), st.tier||1); }
   const newTier = ko && (st.tier||1) > prevBest && (st.tier||1) < TIERS.length;
-  if(up) setTimeout(()=>{ if(!$('meLv')) return; $('meLv').textContent = ' '+LV(nl); $('meLv').parentNode.classList.add('lvup');
-    ks('powerUp2',.8); fx2('star_06','#hero',{size:320,color:'#ffe259',to:2,dur:700}); burstFx('#hero','#ffe259',8); arPop('#hero','LEVEL UP!','me'); }, 1400);
   $('gsay').innerHTML = `<b>한서연</b>${say}`;
   $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${ko?'으윽… 서연 선배… 오늘은 금성이가 멋있네요…':!win?'봤죠, 선배? 이게 제 실력입니다!':'휴… 겨우 버텼다!'}"</p>`;
-  $('arDlg').innerHTML = `
-    <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}${up?` 은금성 ${LV(oldLv)} → ${LV(nl)}!`:ko&&oldLv>=MAXLV?' 은금성은 이미 최고 레벨(99)!':''}</p>
-    <div class="ar-end"><div class="grade ${win?'':'f'}">${grade}</div><div><b>${ko?'정반석 KO! 승리!':!win?'은금성 KO… 패배':'판정승은 못 했다'}</b>
-      <p>${i+1}화 · ${T.n}(정반석 ${LV(T.foe)}) · ${ko?`${!st.wasOk&&next?`${i+2}화 해금! `:''}${newTier?`${TIERS[st.tier].n} 난이도 열림! `:''}한서연 호감도 상승 ❤`:'정반석 HP를 0으로 만들어야 이겨요.'}</p><p>게임 점수 ${score.toLocaleString()}</p></div></div>
-    <div class="ar-endbtn">${ko?`${(st.tier||1)<TIERS.length?`<button class="ar-next" data-stage="${i}" data-tier="${(st.tier||1)+1}">${TIERS[st.tier||1].n} 도전 ▶</button>`:''}<button class="ar-next ${(st.tier||1)<TIERS.length?'ghost':''}" data-stage="${i}" data-tier="${st.tier||1}">한 번 더 (레벨 +${T.gain})</button>${next?`<a class="ar-next ghost" href="${S.page(i+2)}">${i+2}화 읽기</a>`:''}`:`<button class="ar-next" data-stage="${i}" data-tier="${st.tier||1}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
-    <button class="ar-next ghost" data-menu>목록으로</button></div>`;
+  $('arDlg').innerHTML = `<p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}</p>`;
+  // ---------- 라운드 결과 모달 ----------
+  const tier = st.tier||1, unlock = [ko&&!st.wasOk&&next?`${i+2}화 해금!`:'', newTier?`${TIERS[tier].n} 난이도 열림!`:''].filter(Boolean);
+  const btns = ko ? `${tier<TIERS.length?`<button class="ar-next" data-stage="${i}" data-tier="${tier+1}">${TIERS[tier].n} 도전 ▶</button>`:''}<button class="ar-next ${tier<TIERS.length?'ghost':''}" data-stage="${i}" data-tier="${tier}">한 번 더 (레벨 +${T.gain})</button>${next?`<a class="ar-next ghost" href="${S.page(i+2)}">${i+2}화 읽기</a>`:''}`
+    : `<button class="ar-next" data-stage="${i}" data-tier="${tier}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`;
+  const m = document.createElement('div'); m.className = `ar-result ${ko?'win':'lose'}`; m.id = 'arResult';
+  m.innerHTML = `<div class="rs-rays"></div><div class="rs-box">
+    <div class="rs-ribbon">${ko?'ROUND CLEAR!':'ROUND FAILED'}</div>
+    <h2>${ko?'정반석 KO! 승리':!win?'은금성 KO… 패배':'판정 실패'}</h2>
+    <p class="rs-sub">${S.stages[i].title} · <span class="rs-tier t${tier}">${T.n}</span> (정반석 ${LV(T.foe)})</p>
+    <div class="rs-row"><div class="grade ${win?'':'f'}">${grade}</div>
+      <ul><li><span>명중</span><b>${st.correct||0} / ${st.hits||T.hits}</b></li><li><span>남은 HP</span><b>${hearts*10} / ${maxHp*10}</b></li><li><span>게임 점수</span><b>${score.toLocaleString()}</b></li></ul></div>
+    <div class="rs-exp"><div class="rs-lv"><small>은금성</small><b id="rsLv">${LV(oldLv)}</b></div>
+      <div class="rs-bar"><i id="rsFill"></i><em id="rsExp">${ko?(oldLv>=MAXLV?'MAX':`EXP +${T.gain*100}`):`승리하면 레벨 +${T.gain}`}</em></div></div>
+    ${unlock.length?`<p class="rs-unlock">🔓 ${unlock.join(' · ')}</p>`:''}
+    <p class="rs-say">한서연: "${say}"</p>
+    <div class="ar-endbtn">${btns}<button class="ar-next ghost" data-menu>목록으로</button></div></div>
+    <div class="rs-lvup" id="rsLvup"><b>LEVEL UP!</b><span id="rsLvupTo"></span></div>`;
+  setTimeout(()=>{ if(!$('arena')) return; $('arena').append(m); requestAnimationFrame(()=>m.classList.add('on')); ks(ko?'confirmation_001':'error_004',.7);
+    const fill = $('rsFill'); let lv = oldLv;
+    if(!ko){ setTimeout(()=>{ if($('rsFill')) fill.style.width = Math.round((st.correct||0)/(st.hits||T.hits)*100)+'%'; }, 500); return; }
+    if(lv >= MAXLV){ fill.style.width = '100%'; return; }
+    // 레벨이 오를 때마다 경험치 바가 한 번씩 꽉 차고 LEVEL UP 연출
+    const stepUp = () => { if(!$('rsFill')) return;
+      fill.style.transition = 'width .7s cubic-bezier(.3,.8,.3,1)'; fill.style.width = '100%'; ks('zapThreeToneUp',.35);
+      setTimeout(()=>{ if(!$('rsFill')) return; lv++; $('rsLv').textContent = LV(lv); $('rsLv').classList.remove('pop'); void $('rsLv').offsetWidth; $('rsLv').classList.add('pop');
+        const L = $('rsLvup'); $('rsLvupTo').textContent = `${LV(lv-1)} → ${LV(lv)}`; L.classList.remove('show'); void L.offsetWidth; L.classList.add('show');
+        ks('powerUp2',.8); fx.flash('#fff6c4'); fx.confetti({particleCount:90, spread:100, startVelocity:38, origin:{x:.5, y:.45}, colors:['#ffd000','#fff','#ff6fa5']});
+        if($('meLv')){ $('meLv').textContent = ' '+LV(lv); $('meLv').parentNode.classList.add('lvup'); }
+        if(lv < nl){ fill.style.transition = 'none'; fill.style.width = '0%'; setTimeout(stepUp, 650); }
+        else { fill.style.transition = 'none'; fill.style.width = '100%'; $('rsExp').textContent = lv>=MAXLV ? 'MAX' : `${LV(oldLv)} → ${LV(nl)}`; } }, 750); };
+    setTimeout(stepUp, 700);
+  }, 1600);
 }
