@@ -144,7 +144,7 @@ function next(){
 
 function finish(win){
   clearInterval(timer);
-  const {i,score,hearts,maxHp} = G, pts = Math.round((G.correct||0)/G.qs.length*100); G = null;
+  const {i,score,hearts,maxHp,wasOk,lv} = G, pts = Math.round((G.correct||0)/G.qs.length*100); G = null;
   const rec = recordScore(S.sk+(i+1), pts, `${S.label} ${i+1}화`);
   if(win){
     S.cleared.add(i); save(S.store,[...S.cleared]);
@@ -153,7 +153,7 @@ function finish(win){
     [0,250,500,750,1000].forEach((t,k)=>setTimeout(()=>fx.confetti({particleCount:120,spread:100,angle:k%2?60:120,origin:{x:k%2?0:1,y:.7}}),t));
   } else if(!S.battle) SFX.over();
   const grade = !win ? 'F' : hearts===3 ? 'S' : hearts===2 ? 'A' : 'B';
-  if(S.battle) return battleEnd(i, win, pts, score, hearts, maxHp);
+  if(S.battle) return battleEnd(i, win, pts, score, hearts, maxHp, {wasOk, lv});
   $('qbody').innerHTML = shell(i, `<div class="wt-result ${win?'win':'lose'}">
     <div class="wt-panel big"><img src="${img(i,win?'hero':'mentor')}" alt="">
       <div class="grade">${grade}</div>

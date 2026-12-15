@@ -10,18 +10,21 @@ const BT = {
   cheer:['금성아, 잘했어!','정확해!','오~ 정독했네?','멋있다, 은금성!'],
   sigh:['아깝다… 다시 보자.','이건 만화에 나왔잖아~','괜찮아, 다음 거 맞히자!']
 };
-const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', foeKO:'assets/chars/s3_rival_ko.png', girl:'assets/chars/s3_girl_full.png', girlWin:'assets/chars/s3_girl_win.png'};
+const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', foeKO:'assets/chars/s3_rival_ko.png', girl:'assets/chars/s3_girl_full.png', girlWin:'assets/chars/s3_girl_win.png', girlYes:'assets/chars/s3_girl_yes.png', girlNo:'assets/chars/s3_girl_no.png'};
 
 // 시즌 1(교회론·종말론)·시즌 2(계시록)를 모두 해금하면 그만큼 레벨업
 function heroLv(){
   const done = se => se.eps.every((_,i) => Score.ok(se.sk+(i+1)));
-  const lv = 1 + (done(SERIES.church)?1:0) + (done(SERIES.rev)?1:0);
-  return {lv, hp:[3,4,5][lv-1], bonus:[0,5,10][lv-1], crit:[0,.2,.35][lv-1],
+  const base = 1 + (done(SERIES.church)?1:0) + (done(SERIES.rev)?1:0), lv = base;
+  // 선지서 배틀 라운드를 하나 통과(KO)할 때마다 레벨 +1
+  const rounds = SERIES.seoji.eps.filter((_,i) => Score.ok('s'+(i+1))).length;
+  return {lv: base + rounds, base, rounds, hp:[3,4,5][base-1], bonus:[0,5,10][base-1], crit:[0,.2,.35][base-1],
     perks:['기본 능력치',
       '시즌 1 해금 보너스: HP 4칸 · 제한시간 +5초 · 치명타 20%',
-      '시즌 1·2 해금 보너스: HP 5칸 · 제한시간 +10초 · 치명타 35%'][lv-1]};
+      '시즌 1·2 해금 보너스: HP 5칸 · 제한시간 +10초 · 치명타 35%'][base-1] + (rounds?` · 선지서 ${rounds}라운드 통과`:'')};
 }
 // ---------- Kenney CC0 이펙트·효과음 ----------
+[SPR.girlYes, SPR.girlNo].forEach(u => { const im = new Image(); im.src = u; });
 const KS = {}; ['impactPunch_heavy_000','impactPunch_medium_001','impactMetal_heavy_002','impactBell_heavy_000','zapThreeToneUp','phaserDown3','lowDown','laser4','powerUp2','threeTone1','select_001','confirmation_001','error_004','click_002']
   .forEach(n => { const a = new Audio(`assets/sfx/kenney/${n}.ogg`); a.preload = 'auto'; KS[n] = a; });
 function ks(n, vol=1, delay=0){ if(snd.mute || !snd.vol || !KS[n]) return; setTimeout(()=>{ const a = KS[n].cloneNode(); a.volume = Math.min(1, snd.vol*vol); a.play().catch(()=>{}); }, delay); }
@@ -51,7 +54,7 @@ function blackout(mid, done){
 
 function battleStart(i){
   const L = heroLv();
-  Object.assign(G, {lv:L.lv, maxHp:L.hp, hearts:L.hp, bonus:L.bonus, crit:L.crit, correct:0});
+  Object.assign(G, {lv:L.lv, maxHp:L.hp, hearts:L.hp, bonus:L.bonus, crit:L.crit, correct:0, wasOk:Score.ok('s'+(i+1))});
   BGM.stop();
   ks('zapThreeToneUp',.8);
   blackout(() => { buildArena(i, L); }, () => { SFX.btCrowd(3.2); arIntro(i, L); });
@@ -74,8 +77,8 @@ function buildArena(i, L){
       <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
     </div>
     <div class="ar-flashes" id="arFlashes"></div>
-    <div class="ar-card foe"><b>정반석</b><small>:L${i+1}</small>${hpBar('foehp',1)}</div>
-    <div class="ar-card me"><b>은금성</b><small>:L${L.lv}</small>${hpBar('mehp',1)}<span id="hearts">${L.hp*10}/ ${L.hp*10}</span><div class="ar-xp"><i id="clock2"></i></div></div>
+    <div class="ar-card foe"><b>정반석</b><small>:L${i+1}</small>${hpBar('foehp',1)}<span id="foeHpTxt">${G.qs.length*10}/ ${G.qs.length*10}</span></div>
+    <div class="ar-card me"><b>은금성</b><small id="meLv">:L${L.lv}</small>${hpBar('mehp',1)}<span id="hearts">${L.hp*10}/ ${L.hp*10}</span><div class="ar-xp"><i id="clock2"></i></div></div>
     <div class="ar-top"><span>점수 <b id="score">0</b></span><span id="arTurn">1 / ${G.qs.length}턴</span><button data-menu>도망치기 ✕</button></div>
     <div class="ar-bubble" id="arBubble"><p class="ar-log">관중석이 술렁인다…</p></div>
     <div class="ar-dlg" id="arDlg"><p class="ar-log me">은금성: "서연 선배, 보고 계시죠…"</p></div>
@@ -108,6 +111,7 @@ function arIntro(i, L){
 function battleAsk(k, q, kind, body){
   if(!$('arena')) return;
   $('arTurn').textContent = `${G.n+1} / ${G.qs.length}턴`;
+  { const gi = $('girl') && $('girl').querySelector('img'); if(gi) gi.src = SPR.girl; }
   ['foe','hero'].forEach(id=>$(id).classList.remove('hit','lunge'));
   $('arDlg').classList.remove('answered'); ks('select_001',.6);
   $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${pick(BT.ask)}"</p><span class="kind">${kind}</span><h3>${q[1]}</h3>`;
@@ -139,7 +143,7 @@ function battleAnswer(ok, msg){
       fx2('slash_02','#foe',{size:280,color:crit?'#ff4f7b':'#fff',rot:-30,from:.5,to:1.3,dur:350});
       fx2('circle_02','#foe',{size:200,color:'#ffe259',to:2,dur:450,delay:60});
       burstFx('#foe', crit?'#ff4f7b':'#ffe259', crit?10:6);
-      if(crit){ fx2('spark_06','#foe',{size:360,color:'#b98cff',rot:0,ay:.2,from:1,to:1.1,dur:450,ease:'steps(3)'}); fx2('star_06','#foe',{size:320,color:'#fff',to:2.4,dur:500}); ks('zapThreeToneUp',.7,80); } arSet('foehp',foe); arPop('#foe',(crit?'치명타 ':'')+'-'+Math.round(100/G.qs.length),'foe');
+      if(crit){ fx2('spark_06','#foe',{size:360,color:'#b98cff',rot:0,ay:.2,from:1,to:1.1,dur:450,ease:'steps(3)'}); fx2('star_06','#foe',{size:320,color:'#fff',to:2.4,dur:500}); ks('zapThreeToneUp',.7,80); } arSet('foehp',foe); arPop('#foe',(crit?'치명타 ':'')+'-10','foe'); $('foeHpTxt').textContent = `${(G.qs.length-G.correct)*10}/ ${G.qs.length*10}`;
       if(crit){ fx.flash('#fff'); $('arena').classList.add('quake'); setTimeout(()=>$('arena') && $('arena').classList.remove('quake'),400); }
       SFX.btCheer(); }, 280);
   } else {
@@ -161,14 +165,14 @@ function battleAnswer(ok, msg){
   setTimeout(()=>{ const dlg = $('arDlg'); if(!dlg || !$('feed') || !G || G.n!==turn) return;
     dlg.classList.add('answered');
     $('gsay').innerHTML = `<b>한서연</b>${ok?pick(BT.cheer):pick(BT.sigh)}<p>${q[3]}</p>`;
-    $('girl').classList.remove('react'); void $('girl').offsetWidth; $('girl').classList.add('react', ok?'yes':'no'); $('girl').classList.remove(ok?'no':'yes');
+    $('girl').querySelector('img').src = ok ? SPR.girlYes : SPR.girlNo; $('girl').classList.remove('react'); void $('girl').offsetWidth; $('girl').classList.add('react', ok?'yes':'no'); $('girl').classList.remove(ok?'no':'yes');
     $('feed').innerHTML = `<div class="ar-say ${ok?'yes':'no'}"><div><b>${ok?'정답! 공격 성공':'오답… 반격당했다'}</b>
-      ${ok?`<p>정반석에게 ${Math.round(100/G.qs.length)} 데미지!</p>`:`<p class="ans">정답: ${right}</p>`}<p class="m-only">${q[3]}</p></div>
+      ${ok?`<p>정반석에게 10 데미지!</p>`:`<p class="ans">정답: ${right}</p>`}<p class="m-only">${q[3]}</p></div>
       <button type="button" class="ar-next" data-next>${G.hearts && G.n+1<G.qs.length?'다음 턴 ▶':'결과 보기 ▶'}</button></div>`;
     dlg.scrollTop = 0; document.querySelector('[data-next]').focus({preventScroll:true}); ks(ok?'confirmation_001':'click_002',.6); }, 600);
 }
 
-function battleEnd(i, win, pts, score, hearts, maxHp){
+function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
   const ko = win && pts>=PASS, next = i<S.stages.length-1, miss = maxHp-hearts;
   const grade = !win ? 'F' : miss===0 ? 'S' : miss===1 ? 'A' : 'B';
   BGM.stop();
@@ -181,12 +185,15 @@ function battleEnd(i, win, pts, score, hearts, maxHp){
     fx2('twirl_01',loser,{size:160,color:'#ffe259',ay:.1,spin:720,from:1,to:1,dur:1600,ease:'linear'}); }
   if(ko) setTimeout(()=>{ for(let k=0;k<8;k++) fx2('symbol_01','#girl',{size:60,color:'#ff6fa5',rot:0,move:[(Math.random()-.5)*200,-80-Math.random()*120],from:.6,to:1.2,dur:1200,delay:k*150,ease:'ease-out'}); }, 500);
   const say = !win ? '금성아, 괜찮아? 만화 한 번 더 보고 다시 붙어 보자.' : ko ? `금성아, ${i+1}화 완벽했어. 오늘 진짜 멋있다!` : `아깝다! ${PASS}점 넘으면 반석이 KO야. 한 번만 더!`;
-  const gi = $('girl').querySelector('img'); /* 전신 이미지는 승리 장면에서도 그대로 */
+  $('girl').querySelector('img').src = ko ? SPR.girlYes : SPR.girlNo;
   $('girl').classList.add('react', ko?'yes':'no');
+  const up = ko && !st.wasOk, nl = (st.lv||1) + 1;
+  if(up) setTimeout(()=>{ if(!$('meLv')) return; $('meLv').textContent = ':L'+nl; $('meLv').parentNode.classList.add('lvup');
+    ks('powerUp2',.8); fx2('star_06','#hero',{size:320,color:'#ffe259',to:2,dur:700}); burstFx('#hero','#ffe259',8); arPop('#hero','LEVEL UP!','me'); }, 1400);
   $('gsay').innerHTML = `<b>한서연</b>${say}`;
   $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${ko?'으윽… 서연 선배… 오늘은 금성이가 멋있네요…':!win?'봤죠, 선배? 이게 제 실력입니다!':'휴… 겨우 버텼다!'}"</p>`;
   $('arDlg').innerHTML = `
-    <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}</p>
+    <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}${up?` 은금성의 레벨이 ${nl}로 올랐다!`:''}</p>
     <div class="ar-end"><div class="grade ${win?'':'f'}">${grade}</div><div><b>${ko?'정반석 KO! 승리!':!win?'은금성 KO… 패배':'판정승은 못 했다'}</b>
       <p>${i+1}화 배틀 <b>${pts}점</b> · ${ko?'해금 조건 달성! 한서연 호감도 상승 ❤':`${PASS}점 이상이어야 해금돼요.`}</p><p>게임 점수 ${score.toLocaleString()}</p></div></div>
     <div class="ar-endbtn">${ko && next?`<a class="ar-next" href="${S.page(i+2)}">${i+2}화 읽으러 가기 ▶</a>`:ko?`<a class="ar-next" href="#quiz">다른 시리즈 퀴즈 ▶</a>`:`<button class="ar-next" data-stage="${i}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
