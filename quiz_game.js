@@ -37,23 +37,26 @@ function showQuiz(){
   S = m[1]==='c' ? SET.church : m[1]==='s' ? SET.seoji : SET.rev;
   const k = Number(m[2]) - 1;
   const SE = SERIES[S.se];
-  if(S.stages[k] && read.has(S.read(k+1)) && canView(SE,k+1)) return start(k);
+  const can = S.stages[k] && read.has(S.read(k+1)) && canView(SE,k+1);
+  if(can && !S.battle) return start(k);
   const total = S.stages.length, passedN = S.cleared.size;
   $('qbody').innerHTML = `<div class="wt wt-menu">${soundBar()}
     <div class="wt-title"><small>은금성의</small>${S.label}<br><b>${S.battle?'한서연 쟁탈전':'서바이벌'}</b></div>
     <p class="wt-sub wt-tabs">${Object.values(SET).map(x=>`<a class="wt-btn ${S===x?'':'ghost'}" href="#${x.q}">${x.tab}</a>`).join(' ')}</p>
-    <p class="wt-sub">${S.battle?`정반석의 문제 8개를 맞혀 공격! 틀리면 내 HP가 깎여요 · 지금 은금성 Lv.${heroLv().lv}`:'화마다 선배의 질문 8개 · 목숨 3개'}</p>
+    <p class="wt-sub">${S.battle?`맞히면 공격, 틀리면 반격! 정반석 HP를 0으로 만들면 KO · 난이도가 높을수록 어렵고 빨라요 · 은금성 Lv.${heroLv().lv}`:'화마다 선배의 질문 8개 · 목숨 3개'}</p>
     <div class="wt-eps">${S.stages.map((s,i)=>{const open = read.has(S.read(i+1)) && canView(SE,i+1), ok = S.cleared.has(i);
       return `<button class="wt-ep ${open?'':'locked'} ${ok?'ok':''}" ${open?`data-stage="${i}"`:`data-read="${i+1}"`}>
         <img src="images/${S.pg}${i+1}_01.jpg" loading="lazy" alt=""><span class="no">${i+1}화</span>
-        <span class="nm">${s.title.split('· ')[1]}<small>${open?(S.battle?'정반석의 도전장':CAST[0].mentor+'의 질문 8개'):(canView(SE,i+1)?'먼저 '+(i+1)+'화를 정독하세요':'먼저 '+i+'화 퀴즈를 통과하세요')}</small></span>
+        <span class="nm">${s.title.split('· ')[1]}<small>${open?(S.battle?(bestTier(i)?`최고 기록: ${TIERS[bestTier(i)-1].n} 격파`:'정반석의 도전장'):CAST[0].mentor+'의 질문 8개'):(canView(SE,i+1)?'먼저 '+(i+1)+'화를 정독하세요':'먼저 '+i+'화 퀴즈를 통과하세요')}</small></span>
         ${ok?'<i class="stamp">합격</i>':open?'<i class="go">도전 ▶</i>':'<i class="lock">🔒</i>'}</button>`}).join('')}</div>
     <div class="wt-prog"><i style="width:${passedN/total*100}%"></i><span>${passedN} / ${total} 통과</span></div>
     </div>`;
+  if(can) tierPick(k);   // 배틀은 목록 위에 난이도 선택 창을 띄움
 }
 
-function start(i){
-  G = {i, n:0, hearts:3, score:0, combo:0, qs:mix(S.stages[i].q)};
+function start(i, tier){
+  if(S.battle && !tier) return tierPick(i);
+  G = {i, n:0, hearts:3, score:0, combo:0, qs:mix(S.stages[i].q), tier:tier||1};
   if(S.battle) return battleStart(i);
   SFX.click(); ask();
 }
@@ -61,7 +64,7 @@ function start(i){
 function ask(){
   const k = G.i, q = G.qs[G.n], [type,text,data] = q;
   G.lock = false; G.picked = []; G.left = null;
-  G.time = G.max = ((type==='s'||type==='m') ? 60 : type==='t' ? 40 : 25) + (G.bonus||0);
+  G.time = G.max = Math.round(((type==='s'||type==='m') ? 60 : type==='t' ? 40 : 25) * (G.tmul||1)) + (G.bonus||0);
   const kind = {c:'객관식',o:'O / X',t:'초성 퀴즈',s:'순서대로 터치',m:'짝 맞추기'}[type];
   let body = '';
   if(type==='c') body = mix(data).map((c,j)=>`<button class="wt-opt" data-a="${encodeURIComponent(c)}"><kbd>${'ABCD'[j]}</kbd>${c}</button>`).join('');
@@ -138,13 +141,15 @@ function answer(ok, msg){
 
 function next(){
   if(!G.hearts) return finish(false);
+  if(S.battle){ if(G.correct>=G.hits) return finish(true);
+    if(++G.n >= G.qs.length) G.qs.push(...mix(S.stages[G.i].q)); return ask(); }
   if(++G.n >= G.qs.length) return finish(true);
   ask();
 }
 
 function finish(win){
   clearInterval(timer);
-  const {i,score,hearts,maxHp,wasOk,lv} = G, pts = Math.round((G.correct||0)/G.qs.length*100); G = null;
+  const {i,score,hearts,maxHp,wasOk,lv,tier} = G, pts = S.battle ? (win ? 100 : Math.round((G.correct||0)/G.hits*99)) : Math.round((G.correct||0)/G.qs.length*100); G = null;
   const rec = recordScore(S.sk+(i+1), pts, `${S.label} ${i+1}화`);
   if(win){
     S.cleared.add(i); save(S.store,[...S.cleared]);
@@ -153,7 +158,7 @@ function finish(win){
     [0,250,500,750,1000].forEach((t,k)=>setTimeout(()=>fx.confetti({particleCount:120,spread:100,angle:k%2?60:120,origin:{x:k%2?0:1,y:.7}}),t));
   } else if(!S.battle) SFX.over();
   const grade = !win ? 'F' : hearts===3 ? 'S' : hearts===2 ? 'A' : 'B';
-  if(S.battle) return battleEnd(i, win, pts, score, hearts, maxHp, {wasOk, lv});
+  if(S.battle) return battleEnd(i, win, pts, score, hearts, maxHp, {wasOk, lv, tier});
   $('qbody').innerHTML = shell(i, `<div class="wt-result ${win?'win':'lose'}">
     <div class="wt-panel big"><img src="${img(i,win?'hero':'mentor')}" alt="">
       <div class="grade">${grade}</div>
@@ -171,6 +176,8 @@ $('qbody').addEventListener('click', e => {
   if('bgm' in d){ snd.bgm = snd.bgm===false; save('snd',snd); b.classList.toggle('off', snd.bgm===false); return bgmSync(); }
   if('menu' in d){ SFX.click(); return toMenu(); }
   if('read' in d){ location.hash = S.page(+d.read); return; }
+  if('tier' in d){ SFX.click(); return start(+d.stage, +d.tier); }
+  if('pickx' in d){ document.querySelector('.wt-pick')?.remove(); return; }
   if('stage' in d) return start(+d.stage);
   if(!G) return;
   if('next' in d){ SFX.click(); return next(); }

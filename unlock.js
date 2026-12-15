@@ -28,9 +28,10 @@ const Rank = {
     const { data, error } = await Auth.sb.rpc('leaderboard');
     if(error){ console.warn('leaderboard', error.message); box.innerHTML = '<p class="rk-empty">랭킹 준비 중</p>'; return; }
     const me = Auth.profile && Auth.profile.nickname, total = ALL_KEYS.length;
-    box.innerHTML = (data||[]).length ? data.map((r,i) => { const pct = Math.round(r.cleared/total*100);
+    // 은금성 레벨 순위 (leaderboard 가 level 을 돌려주면 레벨, 아직 예전 함수면 달성도 %)
+    box.innerHTML = (data||[]).length ? data.map((r,i) => { const lv = r.level != null ? Math.min(99, Math.max(1, r.level)) : null, pct = Math.round(r.cleared/total*100);
       return `<div class="rk ${i<3?'rk-top':''} ${r.nickname===me?'me':''}"><b class="rk-no">${i+1}</b><span class="rk-nm">${esc(r.nickname)}</span>
-        <div class="rk-bar"><i style="width:${pct}%"></i></div><em>${pct}%</em></div>`; }).join('') : '<p class="rk-empty">아직 순위가 없어요. 첫 번째 주인공이 되어 보세요!</p>';
+        <div class="rk-bar"><i style="width:${lv!=null?lv/99*100:pct}%"></i></div><em>${lv!=null?'Lv.'+lv:pct+'%'}</em></div>`; }).join('') : '<p class="rk-empty">아직 순위가 없어요. 첫 번째 주인공이 되어 보세요!</p>';
   }
 };
 

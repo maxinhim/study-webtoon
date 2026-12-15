@@ -13,15 +13,33 @@ const BT = {
 const SPR = {hero:'assets/chars/s3_hero.png', foe:'assets/chars/s3_rival.png', foeKO:'assets/chars/s3_rival_ko.png', girl:'assets/chars/s3_girl_full.png', girlWin:'assets/chars/s3_girl_win.png', girlYes:'assets/chars/s3_girl_yes.png', girlNo:'assets/chars/s3_girl_no.png'};
 
 // 시즌 1(교회론·종말론)·시즌 2(계시록)를 모두 해금하면 그만큼 레벨업
+// 난이도: 높을수록 어려운 문제·짧은 시간·높은 정반석 레벨·강한 이펙트, 잡으면 은금성 레벨이 더 많이 오름
+const TIERS = [
+  {n:'루키', foe:1, hits:6, t:1, gain:1, d:1},
+  {n:'프로', foe:20, hits:7, t:.8, gain:2, d:1.5},
+  {n:'챔피언', foe:40, hits:8, t:.65, gain:3, d:2},
+  {n:'마스터', foe:60, hits:9, t:.5, gain:4, d:2.5},
+  {n:'전설', foe:99, hits:10, t:.4, gain:5, d:3}];
+const MAXLV = 99;
+const qDiff = q => q[4] || {o:1, c:1, t:2, s:2, m:2}[q[0]];
+const bestTier = i => Score.get('st'+(i+1)) || (Score.ok('s'+(i+1)) ? 1 : 0);
+function tierPick(i){
+  document.querySelector('.wt-pick')?.remove();
+  const best = bestTier(i), m = document.createElement('div'); m.className = 'wt-pick';
+  m.innerHTML = `<div class="wt-pickbox"><h3>${i+1}화 · 난이도 선택</h3><p>정반석을 잡을 때마다 은금성 레벨이 올라요 (최대 Lv.${MAXLV})</p>
+    ${TIERS.map((t,k)=>{ const open = k <= best;
+      return `<button class="wt-tier t${k+1} ${open?'':'locked'}" ${open?`data-stage="${i}" data-tier="${k+1}"`:'disabled'}>
+        <b>${t.n}</b><span>정반석 Lv.${t.foe} · HP ${t.hits*10} · 시간 ×${t.t}</span><em>${open?`승리 시 Lv +${t.gain}`:'🔒 이전 난이도 격파'}</em></button>`; }).join('')}
+    <button class="wt-btn ghost" data-pickx>닫기</button></div>`;
+  document.querySelector('.wt-menu').append(m);
+}
 function heroLv(){
   const done = se => se.eps.every((_,i) => Score.ok(se.sk+(i+1)));
-  const base = 1 + (done(SERIES.church)?1:0) + (done(SERIES.rev)?1:0), lv = base;
-  // 선지서 배틀 라운드를 하나 통과(KO)할 때마다 레벨 +1
-  const rounds = SERIES.seoji.eps.filter((_,i) => Score.ok('s'+(i+1))).length;
-  return {lv: base + rounds, base, rounds, hp:[3,4,5][base-1], bonus:[0,5,10][base-1], crit:[0,.2,.35][base-1],
-    perks:['기본 능력치',
-      '시즌 1 해금 보너스: HP 4칸 · 제한시간 +5초 · 치명타 20%',
-      '시즌 1·2 해금 보너스: HP 5칸 · 제한시간 +10초 · 치명타 35%'][base-1] + (rounds?` · 선지서 ${rounds}라운드 통과`:'')};
+  // 시작 레벨: 시즌 1·2 해금 보너스, 이후 정반석을 잡을 때마다 오른 레벨(점수 'lv'로 저장·랭킹 반영)
+  const base = 1 + (done(SERIES.church)?1:0) + (done(SERIES.rev)?1:0);
+  const lv = Math.min(MAXLV, Math.max(base, Score.get('lv')||0));
+  const hp = Math.min(8, 3 + Math.floor(lv/12)), bonus = Math.min(15, Math.floor(lv/4)), crit = Math.min(.5, lv*.006);
+  return {lv, hp, bonus, crit, perks:`HP ${hp*10} · 제한시간 +${bonus}초 · 치명타 ${Math.round(crit*100)}%`};
 }
 // ---------- Kenney CC0 이펙트·효과음 ----------
 [SPR.girlYes, SPR.girlNo].forEach(u => { const im = new Image(); im.src = u; });
@@ -54,7 +72,10 @@ function blackout(mid, done){
 
 function battleStart(i){
   const L = heroLv();
-  Object.assign(G, {lv:L.lv, maxHp:L.hp, hearts:L.hp, bonus:L.bonus, crit:L.crit, correct:0, wasOk:Score.ok('s'+(i+1))});
+  const T = TIERS[(G.tier||1)-1];
+  const pool = S.stages[i].q.map(q=>[Math.abs(qDiff(q)-T.d)+Math.random()*1.2, q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  Object.assign(G, {lv:L.lv, maxHp:L.hp, hearts:L.hp, bonus:L.bonus, crit:L.crit, correct:0, wasOk:Score.ok('s'+(i+1)),
+    T, hits:T.hits, tmul:T.t, qs:[...pool, ...mix(pool)]});
   BGM.stop();
   ks('zapThreeToneUp',.8);
   blackout(() => { buildArena(i, L); }, () => { SFX.btCrowd(3.2); arIntro(i, L); });
@@ -67,23 +88,23 @@ function pixelize(img, w){ const go = () => { if(img.dataset.px) return; const c
   img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, {once:true}); }
 function buildArena(i, L){
   // 경기장 그림 한 장(세로)을 무대로 쓰고, 캐릭터는 그림 속 원형 무대 위 좌표(%)에 세움
-  $('qbody').innerHTML = `<div id="arena" class="arena v6">
+  $('qbody').innerHTML = `<div id="arena" class="arena v6 t${G.tier||1}">
     <div class="ar-blur"></div>
     <div class="ar-stage" id="arWorld">
-      <div class="ar-board"><small>선지서 아레나 · ${i+1}라운드</small><b>은금성 <em>VS</em> 정반석</b><span>${S.stages[i].title}</span></div>
+      <div class="ar-board"><small>선지서 아레나 · ${i+1}라운드 · ${G.T.n}</small><b>은금성 <em>VS</em> 정반석</b><span>${S.stages[i].title}</span></div>
       <i class="ar-shadow foe"></i><i class="ar-shadow me"></i>
       <div class="ar-mon foe sprite" id="foe"><img src="${SPR.foe}" alt="정반석"></div>
       <div class="ar-girl full" id="girl"><div class="ar-gsay" id="gsay"><b>한서연</b>둘 다 힘내!</div><img src="${SPR.girl}" alt="한서연"><span class="ar-gname">한서연 ❤</span></div>
       <div class="ar-mon me sprite" id="hero"><img src="${SPR.hero}" alt="은금성"></div>
     </div>
     <div class="ar-flashes" id="arFlashes"></div>
-    <div class="ar-card foe"><b>정반석</b><small>:L${i+1}</small>${hpBar('foehp',1)}<span id="foeHpTxt">${G.qs.length*10}/ ${G.qs.length*10}</span></div>
+    <div class="ar-card foe"><b>정반석</b><small>:L${G.T.foe}</small>${hpBar('foehp',1)}<span id="foeHpTxt">${G.hits*10}/ ${G.hits*10}</span></div>
     <div class="ar-card me"><b>은금성</b><small id="meLv">:L${L.lv}</small>${hpBar('mehp',1)}<span id="hearts">${L.hp*10}/ ${L.hp*10}</span><div class="ar-xp"><i id="clock2"></i></div></div>
-    <div class="ar-top"><span>점수 <b id="score">0</b></span><span id="arTurn">1 / ${G.qs.length}턴</span><button data-menu>도망치기 ✕</button></div>
+    <div class="ar-top"><span>점수 <b id="score">0</b></span><span id="arTurn">1턴</span><button data-menu>도망치기 ✕</button></div>
     <div class="ar-bubble" id="arBubble"><p class="ar-log">관중석이 술렁인다…</p></div>
     <div class="ar-dlg" id="arDlg"><p class="ar-log me">은금성: "서연 선배, 보고 계시죠…"</p></div>
   </div>`;
-  document.querySelectorAll('.ar-mon img').forEach(im => pixelize(im, 160));
+  document.querySelectorAll('.ar-mon img').forEach(im => pixelize(im, 220));
   const fl = $('arFlashes'); for(let k=0;k<14;k++){ const s = document.createElement('i'); s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*45}%;animation-delay:${Math.random()*3}s`; fl.append(s); }
 }
 function arSay(lines, after){
@@ -104,13 +125,13 @@ function arIntro(i, L){
     if(!snd.mute && snd.bgm!==false && snd.vol){ BGM.song('battle'); BGM.start(snd.vol); }
     fx2('flare_01','#foe',{size:300,color:'#ffe259',to:2,dur:700}); fx2('circle_02','#foe',{size:180,color:'#8fd3ff',to:2.2,dur:700,delay:100});
     ks('threeTone1',.7);
-    arSay([`정반석이 승부를 걸어 왔다!`, `은금성 Lv.${L.lv}  ${L.perks}`, `가라, 은금성!`], ()=>ask());
+    arSay([`${G.T.n} 정반석(Lv.${G.T.foe})이 승부를 걸어 왔다!`, `은금성 Lv.${L.lv}  ${L.perks}`, `가라, 은금성!`], ()=>ask());
   }, 3300);
 }
 
 function battleAsk(k, q, kind, body){
   if(!$('arena')) return;
-  $('arTurn').textContent = `${G.n+1} / ${G.qs.length}턴`;
+  $('arTurn').textContent = `${G.n+1}턴`;
   { const gi = $('girl') && $('girl').querySelector('img'); if(gi) gi.src = SPR.girl; }
   ['foe','hero'].forEach(id=>$(id).classList.remove('hit','lunge'));
   $('arDlg').classList.remove('answered'); ks('select_001',.6);
@@ -121,7 +142,7 @@ function battleAsk(k, q, kind, body){
     <p class="ar-log me">은금성의 답은?</p>
     <div class="ar-row">
       <div class="ar-opts t-${q[0]}">${body}</div>
-      <div class="ar-info"><b>${G.n+1}/${G.qs.length}</b><p>문제타입</p><p class="r">/${kind}</p><div class="timer"><i id="clock"></i></div></div>
+      <div class="ar-info"><b>명중 ${G.correct}/${G.hits}</b><p>문제타입</p><p class="r">/${kind}</p><div class="timer"><i id="clock"></i></div></div>
     </div>
     <div id="feed"></div>`;
   runClock();
@@ -134,7 +155,7 @@ function battleAnswer(ok, msg){
     G.correct++; G.combo++;
     const crit = Math.random() < G.crit, pts = 100 + Math.round(G.time)*5 + (G.combo-1)*50 + (crit?100:0);
     G.score += pts; $('score').textContent = G.score.toLocaleString();
-    const foe = 1 - G.correct/G.qs.length;
+    const foe = Math.max(0, 1 - G.correct/G.hits);
     log = `은금성의 ${pick(BT.atk)}!${crit?' 치명타 정독!!':''}  정반석: "${foe<=0?'으아악… 내가 지다니!':pick(BT.hurt)}"`;
     SFX.btAtk(); ks('laser4',.5); $('hero').classList.add('lunge');
     fx2('trace_04','#hero',{size:260,color:'#ffe259',ax:.85,ay:.2,rot:-55,move:[220,-160],from:.6,to:1.2,dur:300});
@@ -143,7 +164,7 @@ function battleAnswer(ok, msg){
       fx2('slash_02','#foe',{size:280,color:crit?'#ff4f7b':'#fff',rot:-30,from:.5,to:1.3,dur:350});
       fx2('circle_02','#foe',{size:200,color:'#ffe259',to:2,dur:450,delay:60});
       burstFx('#foe', crit?'#ff4f7b':'#ffe259', crit?10:6);
-      if(crit){ fx2('spark_06','#foe',{size:360,color:'#b98cff',rot:0,ay:.2,from:1,to:1.1,dur:450,ease:'steps(3)'}); fx2('star_06','#foe',{size:320,color:'#fff',to:2.4,dur:500}); ks('zapThreeToneUp',.7,80); } arSet('foehp',foe); arPop('#foe',(crit?'치명타 ':'')+'-10','foe'); $('foeHpTxt').textContent = `${(G.qs.length-G.correct)*10}/ ${G.qs.length*10}`;
+      if(crit){ fx2('spark_06','#foe',{size:360,color:'#b98cff',rot:0,ay:.2,from:1,to:1.1,dur:450,ease:'steps(3)'}); fx2('star_06','#foe',{size:320,color:'#fff',to:2.4,dur:500}); ks('zapThreeToneUp',.7,80); } arSet('foehp',foe); arPop('#foe',(crit?'치명타 ':'')+'-10','foe'); $('foeHpTxt').textContent = `${Math.max(0,G.hits-G.correct)*10}/ ${G.hits*10}`;
       if(crit){ fx.flash('#fff'); $('arena').classList.add('quake'); setTimeout(()=>$('arena') && $('arena').classList.remove('quake'),400); }
       SFX.btCheer(); }, 280);
   } else {
@@ -152,9 +173,14 @@ function battleAnswer(ok, msg){
     log = `정반석의 ${msg==='시간 초과!'?'시간 압박':pick(BT.foeAtk)}!  정반석: "${G.hearts?pick(BT.taunt):'KO다! 서연 선배는 내 거!'}"`;
     SFX.btFoeAtk(); ks('error_004',.7); $('foe').classList.add('lunge');
     fx2('trace_04','#foe',{size:240,color:'#ff6a3d',ax:.2,ay:.4,rot:125,move:[-240,180],from:.6,to:1.2,dur:300});
+    const tp = G.tier||1, pw = 1 + (tp-1)*.25, tc = ['#ff6a3d','#ff6a3d','#ff3b30','#b04bff','#ffd000'][tp-1];
     setTimeout(()=>{ if(!$('hero')) return; $('hero').classList.add('hit');
       ks('impactPunch_medium_001'); ks('lowDown',.6,150);
-      fx2('scorch_01','#hero',{size:300,color:'#ff6a3d',ay:.35,to:1.6,dur:550});
+      fx2('scorch_01','#hero',{size:300*pw,color:tc,ay:.35,to:1.6,dur:550});
+      if(tp>=2) fx2('circle_05','#hero',{size:260*pw,color:tc,to:2.2,dur:500,delay:80});
+      if(tp>=3){ $('arena').classList.add('quake'); setTimeout(()=>$('arena') && $('arena').classList.remove('quake'),300+tp*80); ks('impactMetal_heavy_002',.5,60); }
+      if(tp>=4){ fx2('magic_02','#hero',{size:340*pw,color:tc,spin:180,to:1.8,dur:700}); burstFx('#hero',tc,tp*3); }
+      if(tp>=5){ fx2('flare_01','#hero',{size:520,color:'#fff4a0',to:2.4,dur:600}); fx.flash('#ffd000'); ks('zapThreeToneUp',.6,120); }
       fx2('slash_02','#hero',{size:300,color:'#ff3b30',rot:140,ay:.35,from:.5,to:1.3,dur:350});
       fx2('smoke_04','#hero',{size:240,color:'#999',ay:.5,to:1.8,dur:800,delay:120,ease:'ease-out'}); arSet('mehp',me); arPop('#hero','-'+Math.round(100/G.maxHp),'me');
       $('hearts').textContent = `${G.hearts*10}/ ${G.maxHp*10}`; SFX.btDrain(); fx.flash('#ff1744'); SFX.btBoo(); }, 280);
@@ -168,7 +194,7 @@ function battleAnswer(ok, msg){
     $('girl').querySelector('img').src = ok ? SPR.girlYes : SPR.girlNo; $('girl').classList.remove('react'); void $('girl').offsetWidth; $('girl').classList.add('react', ok?'yes':'no'); $('girl').classList.remove(ok?'no':'yes');
     $('feed').innerHTML = `<div class="ar-say ${ok?'yes':'no'}"><div><b>${ok?'정답! 공격 성공':'오답… 반격당했다'}</b>
       ${ok?`<p>정반석에게 10 데미지!</p>`:`<p class="ans">정답: ${right}</p>`}<p class="m-only">${q[3]}</p></div>
-      <button type="button" class="ar-next" data-next>${G.hearts && G.n+1<G.qs.length?'다음 턴 ▶':'결과 보기 ▶'}</button></div>`;
+      <button type="button" class="ar-next" data-next>${G.hearts && G.correct<G.hits?'다음 턴 ▶':'결과 보기 ▶'}</button></div>`;
     dlg.scrollTop = 0; document.querySelector('[data-next]').focus({preventScroll:true}); ks(ok?'confirmation_001':'click_002',.6); }, 600);
 }
 
@@ -187,15 +213,19 @@ function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
   const say = !win ? '금성아, 괜찮아? 만화 한 번 더 보고 다시 붙어 보자.' : ko ? `금성아, ${i+1}화 완벽했어. 오늘 진짜 멋있다!` : `아깝다! ${PASS}점 넘으면 반석이 KO야. 한 번만 더!`;
   $('girl').querySelector('img').src = ko ? SPR.girlYes : SPR.girlNo;
   $('girl').classList.add('react', ko?'yes':'no');
-  const up = ko && !st.wasOk, nl = (st.lv||1) + 1;
+  // 정반석을 잡을 때마다 레벨업(최대 99), 처음 잡은 난이도면 다음 난이도 열림
+  const T = TIERS[(st.tier||1)-1], prevBest = bestTier(i);
+  const oldLv = st.lv||1, nl = ko ? Math.min(MAXLV, oldLv + T.gain) : oldLv, up = nl > oldLv;
+  if(ko){ arSet('foehp',0); $('foeHpTxt').textContent = `0/ ${(st.hits||TIERS[(st.tier||1)-1].hits)*10}`; Score.set('lv', nl); if((st.tier||1) > prevBest) Score.set('st'+(i+1), st.tier||1); }
+  const newTier = ko && (st.tier||1) > prevBest && (st.tier||1) < TIERS.length;
   if(up) setTimeout(()=>{ if(!$('meLv')) return; $('meLv').textContent = ':L'+nl; $('meLv').parentNode.classList.add('lvup');
     ks('powerUp2',.8); fx2('star_06','#hero',{size:320,color:'#ffe259',to:2,dur:700}); burstFx('#hero','#ffe259',8); arPop('#hero','LEVEL UP!','me'); }, 1400);
   $('gsay').innerHTML = `<b>한서연</b>${say}`;
   $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${ko?'으윽… 서연 선배… 오늘은 금성이가 멋있네요…':!win?'봤죠, 선배? 이게 제 실력입니다!':'휴… 겨우 버텼다!'}"</p>`;
   $('arDlg').innerHTML = `
-    <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}${up?` 은금성의 레벨이 ${nl}로 올랐다!`:''}</p>
+    <p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}${up?` 은금성 Lv.${oldLv} → Lv.${nl}!`:ko&&oldLv>=MAXLV?' 은금성은 이미 최고 레벨(99)!':''}</p>
     <div class="ar-end"><div class="grade ${win?'':'f'}">${grade}</div><div><b>${ko?'정반석 KO! 승리!':!win?'은금성 KO… 패배':'판정승은 못 했다'}</b>
-      <p>${i+1}화 배틀 <b>${pts}점</b> · ${ko?'해금 조건 달성! 한서연 호감도 상승 ❤':`${PASS}점 이상이어야 해금돼요.`}</p><p>게임 점수 ${score.toLocaleString()}</p></div></div>
-    <div class="ar-endbtn">${ko && next?`<a class="ar-next" href="${S.page(i+2)}">${i+2}화 읽으러 가기 ▶</a>`:ko?`<a class="ar-next" href="#quiz">다른 시리즈 퀴즈 ▶</a>`:`<button class="ar-next" data-stage="${i}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
+      <p>${i+1}화 · ${T.n}(정반석 Lv.${T.foe}) · ${ko?`${!st.wasOk&&next?`${i+2}화 해금! `:''}${newTier?`${TIERS[st.tier].n} 난이도 열림! `:''}한서연 호감도 상승 ❤`:'정반석 HP를 0으로 만들어야 이겨요.'}</p><p>게임 점수 ${score.toLocaleString()}</p></div></div>
+    <div class="ar-endbtn">${ko?`${(st.tier||1)<TIERS.length?`<button class="ar-next" data-stage="${i}" data-tier="${(st.tier||1)+1}">${TIERS[st.tier||1].n} 도전 ▶</button>`:''}<button class="ar-next ${(st.tier||1)<TIERS.length?'ghost':''}" data-stage="${i}" data-tier="${st.tier||1}">한 번 더 (Lv +${T.gain})</button>${next?`<a class="ar-next ghost" href="${S.page(i+2)}">${i+2}화 읽기</a>`:''}`:`<button class="ar-next" data-stage="${i}" data-tier="${st.tier||1}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`}
     <button class="ar-next ghost" data-menu>목록으로</button></div>`;
 }
