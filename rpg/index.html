@@ -204,8 +204,15 @@ body.playing #score{top:62px}
   #qBox{top:13%}
   #wheel{left:50%;margin-left:-150px;bottom:auto;top:44%;transform-origin:center}
   #wheel:not(.on){transform:scale(.4) rotate(-40deg)}
-  #ans{left:4vw;right:4vw;width:auto;bottom:16px}
-  #party{top:auto;bottom:auto;right:6px;top:calc(13% + 170px);transform:scale(.72);transform-origin:right top}
+  #ans{left:4vw;right:4vw;width:auto;bottom:52px}
+  /* 세로 화면: 동료 칸을 답 목록 위(스킬 줄 위)에 한 줄로 두어 스킬 버튼을 가리지 않게 함 */
+  #ui>#party{display:none}
+  #ans #party{position:static;transform:none;flex-direction:row;gap:5px;margin:0 0 6px}
+  #ans .pm{flex:1;min-width:0;width:auto;height:34px;transform:none;border-right-width:3px;box-shadow:none}
+  #ans .pm .pf{left:0;top:0;width:34px;height:34px}
+  #ans .pm .nm{left:38px;top:2px;font-size:12px;transform:none;white-space:nowrap}
+  #ans .pm .hp{left:38px;top:21px;width:calc(100% - 44px);height:6px}
+  #ans .pm .stamp{font-size:10px;right:2px;top:2px;padding:1px 3px}
   #enemyBanner .nm{font-size:19px}
   #angerWrap{width:180px}
   #nav{display:none}
@@ -561,7 +568,7 @@ function skillUsable(id){const q=state.q;if(!q||state.phase!=='ans'||state.used[
   if(id==='jung')return !state.shield;
   if(id==='lee')return !state.boost;return false}
 function renderSkills(){
-  const S=DATA.skills;const sk=$('#skills');const portrait=innerWidth<innerHeight;(portrait?$('#ans'):$('#ui')).prepend(sk);sk.classList.toggle('inline',portrait);
+  const S=DATA.skills;const sk=$('#skills');const portrait=innerWidth<innerHeight;(portrait?$('#ans'):$('#ui')).prepend(sk);sk.classList.toggle('inline',portrait);if(portrait)$('#ans').prepend($('#party'));else if($('#party').parentElement.id==='ans')$('#ui').appendChild($('#party'));
   $('#skills').innerHTML=PARTY.map((m,i)=>`<button class="sk ${state.used[m.id]?'used':''} ${state.skillOn[m.id]?'burn':''}" style="--fc:${stageCss(m.id)}" data-id="${m.id}" ${skillUsable(m.id)?'':'disabled'} title="${esc(S[m.id].desc)}"><i style="background-image:url(${m.face})"></i><b>${esc(S[m.id].name)}</b><small>${state.used[m.id]?'사용함':esc(S[m.id].desc)}</small><kbd>${SK_KEYS[i].toUpperCase()}</kbd></button>`).join('');
   document.querySelectorAll('.sk').forEach(b=>b.onclick=()=>useSkill(b.dataset.id));
 }
@@ -579,7 +586,7 @@ async function useSkill(id){
 }
 
 /* answers */
-function clearAns(){const sk=$('#skills');if(sk.parentElement.id==='ans')$('#ui').appendChild(sk);$('#ans').innerHTML=''}
+function clearAns(){const sk=$('#skills');if(sk.parentElement.id==='ans')$('#ui').appendChild(sk);const pt=$('#party');if(pt.parentElement.id==='ans')$('#ui').appendChild(pt);$('#ans').innerHTML=''}
 function buildAnswers(){
   clearAns();const a=$('#ans');const q=state.q;
   if(q.type==='short'||q.type==='blank'){
