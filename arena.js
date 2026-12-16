@@ -38,10 +38,10 @@ const bestTier = i => Score.get('st'+(i+1)) || (Score.ok('s'+(i+1)) ? 1 : 0);
 function tierPick(i){
   document.querySelector('.wt-pick')?.remove();
   const best = bestTier(i), m = document.createElement('div'); m.className = 'wt-pick';
-  m.innerHTML = `<div class="wt-pickbox"><h3>${i+1}화 · 난이도 선택</h3><p>정반석을 잡을 때마다 은금성 레벨이 올라요 (최대 ${LV(MAXLV)})</p>
+  m.innerHTML = `<div class="wt-pickbox"><h3>${i+1}화 · 난이도 선택</h3><p>정반석을 잡을 때마다 은금성 점수가 올라요 (최대 ${LV(MAXLV)})</p>
     ${TIERS.map((t,k)=>{ const open = k <= best;
       return `<button class="wt-tier t${k+1} ${open?'':'locked'}" ${open?`data-stage="${i}" data-tier="${k+1}"`:'disabled'}>
-        <b>${t.n}</b><span>정반석 ${LV(t.foe)} · HP ${t.hits*10} · 객관식 ${t.sec[0]}초</span><em>${open?`승리 시 레벨 +${t.gain}`:'🔒 이전 난이도 격파'}</em></button>`; }).join('')}
+        <b>${t.n}</b><span>정반석 ${LV(t.foe)} · HP ${t.hits*10} · 객관식 ${t.sec[0]}초</span><em>${open?`승리 시 +${t.gain*PT_PER_LV}점`:'🔒 이전 난이도 격파'}</em></button>`; }).join('')}
     <button class="wt-btn ghost" data-pickx>닫기</button></div>`;
   document.querySelector('.wt-menu').append(m);
 }
@@ -229,14 +229,14 @@ function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
   // 정반석을 잡을 때마다 레벨업(최대 99), 처음 잡은 난이도면 다음 난이도 열림
   const T = TIERS[(st.tier||1)-1], prevBest = bestTier(i);
   const oldLv = st.lv||1, nl = ko ? Math.min(MAXLV, oldLv + T.gain) : oldLv, up = nl > oldLv;
-  if(ko){ arSet('foehp',0); $('foeHpTxt').textContent = `0/ ${(st.hits||TIERS[(st.tier||1)-1].hits)*10}`; Score.set('lv', nl); Score.addPts(T.gain*PT_PER_LV); if((st.tier||1) > prevBest) Score.set('st'+(i+1), st.tier||1); }
+  if(ko){ arSet('foehp',0); $('foeHpTxt').textContent = `0/ ${(st.hits||TIERS[(st.tier||1)-1].hits)*10}`; Score.set('lv', nl); if((st.tier||1) > prevBest) Score.set('st'+(i+1), st.tier||1); }
   const newTier = ko && (st.tier||1) > prevBest && (st.tier||1) < TIERS.length;
   $('gsay').innerHTML = `<b>한서연</b>${say}`;
   $('arBubble').innerHTML = `<p class="ar-log foe">정반석: "${ko?'으윽… 서연 선배… 오늘은 금성이가 멋있네요…':!win?'봤죠, 선배? 이게 제 실력입니다!':'휴… 겨우 버텼다!'}"</p>`;
   $('arDlg').innerHTML = `<p class="ar-log">${!win?'은금성은 눈앞이 캄캄해졌다…':ko?'정반석이 쓰러졌다! 관중석이 들썩인다!':'정반석이 간신히 버텼다!'}</p>`;
   // ---------- 라운드 결과 모달 ----------
   const tier = st.tier||1, unlock = [ko&&!st.wasOk&&next?`${i+2}화 해금!`:'', newTier?`${TIERS[tier].n} 난이도 열림!`:''].filter(Boolean);
-  const btns = ko ? `${tier<TIERS.length?`<button class="ar-next" data-stage="${i}" data-tier="${tier+1}">${TIERS[tier].n} 도전 ▶</button>`:''}<button class="ar-next ${tier<TIERS.length?'ghost':''}" data-stage="${i}" data-tier="${tier}">한 번 더 (레벨 +${T.gain} · ${(T.gain*PT_PER_LV).toLocaleString()}점)</button>${next?`<a class="ar-next ghost" href="${S.page(i+2)}">${i+2}화 읽기</a>`:''}`
+  const btns = ko ? `${tier<TIERS.length?`<button class="ar-next" data-stage="${i}" data-tier="${tier+1}">${TIERS[tier].n} 도전 ▶</button>`:''}<button class="ar-next ${tier<TIERS.length?'ghost':''}" data-stage="${i}" data-tier="${tier}">한 번 더 (+${T.gain*PT_PER_LV}점)</button>${next?`<a class="ar-next ghost" href="${S.page(i+2)}">${i+2}화 읽기</a>`:''}`
     : `<button class="ar-next" data-stage="${i}" data-tier="${tier}">재도전</button><a class="ar-next ghost" href="${S.page(i+1)}">${i+1}화 다시 읽기</a>`;
   const m = document.createElement('div'); m.className = `ar-result ${ko?'win':'lose'}`; m.id = 'arResult';
   m.innerHTML = `<div class="rs-rays"></div><div class="rs-box">
@@ -244,13 +244,13 @@ function battleEnd(i, win, pts, score, hearts, maxHp, st={}){
     <h2>${ko?'정반석 KO! 승리':!win?'은금성 KO… 패배':'판정 실패'}</h2>
     <p class="rs-sub">${S.stages[i].title} · <span class="rs-tier t${tier}">${T.n}</span> (정반석 ${LV(T.foe)})</p>
     <div class="rs-row"><div class="grade ${win?'':'f'}">${grade}</div>
-      <ul><li><span>명중</span><b>${st.correct||0} / ${st.hits||T.hits}</b></li><li><span>남은 HP</span><b>${hearts*10} / ${maxHp*10}</b></li><li><span>게임 점수</span><b>${score.toLocaleString()}</b></li>${ko?`<li><span>총점</span><b>${Score.pts().toLocaleString()} (+${(T.gain*PT_PER_LV).toLocaleString()})</b></li>`:''}</ul></div>
+      <ul><li><span>명중</span><b>${st.correct||0} / ${st.hits||T.hits}</b></li><li><span>남은 HP</span><b>${hearts*10} / ${maxHp*10}</b></li><li><span>게임 점수</span><b>${score.toLocaleString()}</b></li>${ko?`<li><span>총점</span><b>${Score.pts().toLocaleString()}점 (+${(T.gain*PT_PER_LV).toLocaleString()})</b></li>`:''}</ul></div>
     <div class="rs-exp"><div class="rs-lv"><small>은금성</small><b id="rsLv">${LV(oldLv)}</b></div>
-      <div class="rs-bar"><i id="rsFill"></i><em id="rsExp">${ko?(oldLv>=MAXLV?'MAX':`EXP +${T.gain*100}`):`승리하면 레벨 +${T.gain}`}</em></div></div>
+      <div class="rs-bar"><i id="rsFill"></i><em id="rsExp">${ko?(oldLv>=MAXLV?'MAX':`+${T.gain*PT_PER_LV}점`):`승리하면 +${T.gain*PT_PER_LV}점`}</em></div></div>
     ${unlock.length?`<p class="rs-unlock">🔓 ${unlock.join(' · ')}</p>`:''}
     <p class="rs-say">한서연: "${say}"</p>
     <div class="ar-endbtn">${btns}<button class="ar-next ghost" data-menu>목록으로</button></div></div>
-    <div class="rs-lvup" id="rsLvup"><b>LEVEL UP!</b><span id="rsLvupTo"></span></div>`;
+    <div class="rs-lvup" id="rsLvup"><b>SCORE UP!</b><span id="rsLvupTo"></span></div>`;
   setTimeout(()=>{ if(!$('arena')) return; $('arena').append(m); requestAnimationFrame(()=>m.classList.add('on')); ks(ko?'confirmation_001':'error_004',.7);
     const fill = $('rsFill'); let lv = oldLv;
     if(!ko){ setTimeout(()=>{ if($('rsFill')) fill.style.width = Math.round((st.correct||0)/(st.hits||T.hits)*100)+'%'; }, 500); return; }
