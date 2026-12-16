@@ -12,6 +12,12 @@ const Score = {
     return {prev, now: Score.pct(), newly: !was && Score.ok(k)}; }
 };
 
+// 총점: scores 의 ep='pt' 에 누적(줄지 않음). 선지서 레벨 1 = 500점.
+// 아직 pt 가 없으면 지금까지 오른 레벨을 점수로 옮겨서 시작
+const PT_PER_LV = 500;
+Score.pts = () => Math.max(Score.get('pt')||0, (Score.get('lv')||0)*PT_PER_LV);
+Score.addPts = n => Score.set('pt', Score.pts() + n);
+
 const heartBar = pct => `<div class="hgauge"><div class="hg-fill" style="width:${pct*100}%"></div><span class="hg-heart">❤</span><b class="hg-num">${Math.round(pct*100)}%</b></div>`;
 
 // ---------- 퀴즈 결과 기록 (quiz_game.js 가 부름) ----------
@@ -29,10 +35,12 @@ const Rank = {
     const { data, error } = await Auth.sb.rpc('leaderboard');
     if(error){ console.warn('leaderboard', error.message); box.innerHTML = '<p class="rk-empty">랭킹 준비 중</p>'; return; }
     const me = Auth.profile && Auth.profile.nickname, total = ALL_KEYS.length;
-    // 은금성 레벨 순위 (leaderboard 가 level 을 돌려주면 레벨, 아직 예전 함수면 달성도 %)
-    box.innerHTML = (data||[]).length ? data.map((r,i) => { const lv = r.level != null ? Math.min(99, Math.max(1, r.level)) : null, pct = Math.round(r.cleared/total*100);
+    // 점수 순위 (leaderboard 가 points 를 돌려주면 점수, 예전 함수면 레벨, 더 예전이면 달성도 %)
+    const top = Math.max(1, ...(data||[]).map(r => r.points||0));
+    box.innerHTML = (data||[]).length ? data.map((r,i) => { const pt = r.points != null ? r.points : null, lv = r.level != null ? Math.min(99, Math.max(1, r.level)) : null, pct = Math.round(r.cleared/total*100);
+      const w = pt!=null ? pt/top*100 : lv!=null ? lv/99*100 : pct, txt = pt!=null ? pt.toLocaleString()+'점' : lv!=null ? LV(lv) : pct+'%';
       return `<div class="rk ${i<3?'rk-top':''} ${r.nickname===me?'me':''}"><b class="rk-no">${i+1}</b><span class="rk-nm">${esc(r.nickname)}</span>
-        <div class="rk-bar"><i style="width:${lv!=null?lv/99*100:pct}%"></i></div><em>${lv!=null?LV(lv):pct+'%'}</em></div>`; }).join('') : '<p class="rk-empty">아직 순위가 없어요. 첫 번째 주인공이 되어 보세요!</p>';
+        <div class="rk-bar"><i style="width:${w}%"></i></div><em>${txt}</em></div>`; }).join('') : '<p class="rk-empty">아직 순위가 없어요. 첫 번째 주인공이 되어 보세요!</p>';
   }
 };
 
