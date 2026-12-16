@@ -344,8 +344,7 @@ function showWork(se){
   const sk = se.sk;
   $('list').innerHTML = se.eps.map((e,i) => { const k = sk+(i+1), v = Score.get(k), ok = Score.ok(k);
     return `<li><a href="${se.hash(i+1)}"><img class="thumb" src="${src(se,i+1,1)}" loading="lazy" alt=""><div><div class="title">${name(se,i)}</div><div class="sub">${e.pages}쪽</div></div></a>
-    ${se.rpg?`<div class="sc"><b>${v==null?'-':v+'점'}</b><span class="bd ${ok?'on':'off'}">${ok?'통과':'미통과'}</span>${!canView(se,i+1)?`<span class="qb off" title="${i}화 RPG 퀴즈를 먼저 통과하세요">🔒 RPG 퀴즈</span>`:read.has(se.key(i+1))?`<a class="qb" href="rpg/#ep${i+1}">⚔ RPG 퀴즈</a>`:`<span class="qb off" title="만화를 먼저 읽으세요">만화 먼저 읽기</span>`}</div>`:se.noquiz?'':`<div class="sc"><b>${v==null?'-':v+'점'}</b><span class="bd ${ok?'on':'off'}">${ok?'해금조건 달성':'미달성'}</span>${canView(se,i+1)?`<a class="qb" href="#quiz${se.qh}${i+1}">퀴즈풀기</a>`:`<span class="qb off" title="${i}화 퀴즈를 먼저 통과하세요">퀴즈풀기</span>`}</div>`}</li>`}).join('')
-    + (se.noquiz||se.rpg?'':`<li style="display:block;padding:16px 0;border:0"><b>전체 해금 진행도</b>${heartBar(Score.pct())}</li>`);
+    ${se.rpg?`<div class="sc"><b>${v==null?'-':v+'점'}</b><span class="bd ${ok?'on':'off'}">${ok?'통과':'미통과'}</span>${!canView(se,i+1)?`<span class="qb off" title="${i}화 RPG 퀴즈를 먼저 통과하세요">🔒 RPG 퀴즈</span>`:read.has(se.key(i+1))?`<a class="qb" href="rpg/#ep${i+1}">⚔ RPG 퀴즈</a>`:`<span class="qb off" title="만화를 먼저 읽으세요">만화 먼저 읽기</span>`}</div>`:se.noquiz?'':`<div class="sc"><b>${v==null?'-':v+'점'}</b><span class="bd ${ok?'on':'off'}">${ok?'해금조건 달성':'미달성'}</span>${canView(se,i+1)?`<a class="qb" href="#quiz${se.qh}${i+1}">퀴즈풀기</a>`:`<span class="qb off" title="${i}화 퀴즈를 먼저 통과하세요">퀴즈풀기</span>`}</div>`}</li>`}).join('');
 }
 
 // 홈 화면의 가짜 작품들: [제목, 작가, 그림, 배경색, 소개]
