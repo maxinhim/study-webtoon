@@ -14,7 +14,8 @@ const Score = {
 };
 
 // 총점 = 선지서 레벨 × 10점 (scores 의 ep='lv' 하나만 저장하고 점수는 거기서 계산)
-Score.pts = () => (Score.get('lv')||0) * PT_PER_LV;
+Score.rpg = () => Number(load('rpg_total')) || 0;   // 현대교회사 RPG 누적 점수 (RPG 화면이 같은 주소의 localStorage 에 적어 둠)
+Score.pts = () => (Score.get('lv')||0) * PT_PER_LV + Score.rpg();
 
 const heartBar = pct => `<div class="hgauge"><div class="hg-fill" style="width:${pct*100}%"></div><span class="hg-heart">❤</span><b class="hg-num">${Math.round(pct*100)}%</b></div>`;
 
@@ -67,6 +68,7 @@ const Auth = {
     save('scores', Score.data);
     const up = Object.entries(Score.data).filter(([k,v]) => !(data||[]).some(r=>r.ep===k && r.score>=v)).map(([ep,score])=>({user_id:Auth.user.id, ep, score}));
     if(up.length) await Auth.sb.from('scores').upsert(up);
+    await Auth.pushRpg();
     render();
     await Auth.loadProfile(); if(Auth.user && !Auth.profile && !Auth.noProfiles) Auth.nickModal(true);
   },
@@ -103,6 +105,9 @@ const Auth = {
       Auth.profile = {nickname}; Auth.ui(); m.remove(); Rank.load();
     };
   },
+  // RPG 누적 점수를 서버(rpg_scores)에 올림 — 랭킹은 레벨x10 + RPG 점수 (supabase_points_ranking_v3.sql)
+  async pushRpg(){ const t = Score.rpg(); if(!t || !Auth.sb || !Auth.user) return;
+    const { error } = await Auth.sb.rpc('submit_rpg_score', { p_total: t }); if(error) console.warn('submit_rpg_score', error.message); else Rank.load(); },
   push(ep, score){ if(Auth.sb && Auth.user) Auth.sb.from('scores').upsert({user_id:Auth.user.id, ep, score}).then(({error})=>error ? console.warn(error) : Rank.load()); },
   modal(gate){
     if(document.querySelector('.au-modal')) return;

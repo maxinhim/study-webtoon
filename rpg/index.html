@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A browser turn-based battle prototype for a church history quiz game. Players pick a party member on a radial menu and answer questions to calm an angry villager at an 18th-century revival meeting, with comic cut-ins, camera moves and a final team finisher. 2.5D stage built with three.js using comic-style standees.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#15100c; --ink2:#2a1f17; --paper:#f1e4c6; --paper2:#e2cfa4;
@@ -183,6 +183,23 @@ body.playing #score{top:62px}
 .hpSeg.hit{animation:hpHit .4s}@keyframes hpHit{0%,100%{filter:none}30%{filter:brightness(3)}}
 #spQuit{font:400 13px 'Black Han Sans';background:none;border:2px solid #4b2a8a;color:#4b2a8a;padding:4px 10px;cursor:pointer}
 #spOpt.four{grid-template-columns:1fr}#spOpt.four button{font:700 16px 'Gowun Batang',serif;text-align:left;padding:9px 12px;color:var(--paper)}#spOpt.four button b{color:var(--gold);margin-right:8px}
+/* Infinite Flame 화면 글꼴·가독성 */
+#spCard{font-family:'Noto Sans KR','Gowun Batang',sans-serif}
+.sphead{font:900 13px 'Noto Sans KR',sans-serif;letter-spacing:.08em}
+#spHp .hpTop{font:700 12px 'Noto Sans KR',sans-serif;letter-spacing:.04em}
+.spmeta{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;margin:4px 0 8px}
+.spmeta>div{background:#efe3c6;padding:5px 6px 6px;text-align:center;border-bottom:3px solid #4b2a8a}
+.spmeta small{display:block;font:500 11px 'Noto Sans KR',sans-serif;color:#5a4a7a;letter-spacing:.02em}
+.spmeta b{font:900 22px/1.1 'Noto Sans KR',sans-serif;color:#15100c}
+.spmeta .rem b{color:#7a3cff;font-size:28px}.spmeta u{text-decoration:none;font:500 12px 'Noto Sans KR',sans-serif;opacity:.65;margin-left:3px}
+.spmeta .tm b.low{color:#c0182a}
+#spLast{display:none;text-align:center;font:700 12px 'Noto Sans KR',sans-serif;color:#c0182a;margin:-4px 0 4px}
+#spQ{font:600 clamp(18px,2.4vw,25px)/1.65 'Noto Sans KR',sans-serif;letter-spacing:-.01em;word-break:keep-all;text-wrap:balance;padding:8px 4px}
+#spQ small{font:700 12px 'Noto Sans KR',sans-serif}
+#spOpt.four button{font:600 15px/1.5 'Noto Sans KR',sans-serif;word-break:keep-all}
+#spForm input{font:600 18px 'Noto Sans KR',sans-serif}
+.spfoot b{font:900 26px 'Noto Sans KR',sans-serif}.spfoot span{font:900 17px 'Noto Sans KR',sans-serif}
+#spQuit{font:700 12px 'Noto Sans KR',sans-serif}
 #spLee{position:absolute;left:4%;bottom:0;width:min(30vw,380px);height:92%;background:url(assets/gen/possess_lee_standee.png) center bottom/contain no-repeat;filter:drop-shadow(0 0 18px rgba(176,75,255,.9)) saturate(1.1);animation:leeFloat 3s ease-in-out infinite}
 @keyframes leeFloat{50%{transform:translateY(-10px)}}
 @keyframes spfloat{50%{transform:translateY(-12px)}}
@@ -251,6 +268,7 @@ body.playing #score{top:62px}
 
 <div id="speed" class="hide"><div id="spBg"></div><canvas id="spFlame" width="300" height="420"></canvas><div id="spLee"></div><div id="spCut"></div>
   <div id="spCard"><div class="sphead"><span id="spTitle">INFINITE FLAME · 이성호 교수의 영</span><span id="spSec">1문제</span></div>
+   <div class="spmeta"><div><small>푼 문제</small><b id="spDone">0</b></div><div class="rem"><small>남은 문제</small><b id="spRem">0</b><u id="spTot">/ 0</u></div><div class="tm"><small>제한 시간</small><b id="spSecs">9</b><u>초</u></div></div><div id="spLast">마지막 문제! 다 풀면 문제가 다시 섞여 나와요</div>
    <div id="spHp"><div class="hpTop"><span>팀 체력</span><b id="spHpNum">300 / 300</b></div><div class="hpBar" id="spHpBar"></div></div>
    <div id="spQ"></div><div class="spbar small"><i id="spQT"></i></div>
    <form id="spForm"><input id="spIn" autocomplete="off" placeholder="빠르게 입력하고 Enter"></form><div id="spOpt" class="hide"></div>
@@ -514,7 +532,7 @@ const state={ep:null,ei:0,enemyData:null,anger:100,alive:{eun:1,han:1,jung:1,lee
 /* 점수: 라운드(상대 1명)를 처음 통과할 때만 점수. Infinite Flame은 무제한 */
 const SAVE_KEY='hdrpg_score_v1';
 const Save={d:(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return {}}})(),
-  put(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.d))}catch(e){}},
+  put(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.d));localStorage.setItem('rpg_total',String(this.d.total||0))}catch(e){}try{SITE.push()}catch(e){}},
   get total(){return this.d.total||0},
   add(n){this.d.total=(this.d.total||0)+n;this.put();renderScore()},
   cleared(k){return !!(this.d.rounds&&this.d.rounds[k])},
@@ -527,6 +545,17 @@ const comboBonus=(c,P)=>Math.min(P.comboMax,Math.max(0,c-1)*P.combo);
 const SITE={on:/\/rpg(\/|$)/.test(location.pathname),
   rd(){try{return JSON.parse(localStorage.getItem('read'))||[]}catch(e){return[]}},
   sc(){try{return JSON.parse(localStorage.getItem('scores'))||{}}catch(e){return{}}},
+  // 누적 점수를 사이트 랭킹(Supabase rpg_scores)에 올림: 로그인돼 있을 때만, 더 높아졌을 때만, 2.5초 모아서
+  push(now){if(!this.on)return;clearTimeout(this._t);now?this.send():(this._t=setTimeout(()=>this.send(),2500))},
+  async send(){const t=Save.total;if(!t||t===this._sent)return;
+    const sb=await this.client();if(!sb)return;
+    try{const{data}=await sb.auth.getSession();if(!data.session)return;
+      const{error}=await sb.rpc('submit_rpg_score',{p_total:t});if(error)console.warn('submit_rpg_score',error.message);else this._sent=t}catch(e){console.warn(e)}},
+  client(){return this._c||(this._c=(async()=>{try{
+      const ld=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+      if(!window.SUPABASE_URL)await ld(new URL('../config.js',location.href).href);
+      if(!window.supabase)await ld('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+      return window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY)}catch(e){this._c=null;return null}})())},
   read(n){return this.rd().includes('h'+n)},
   passed(n){return (this.sc()['h'+n]||0)>=95},
   mark(n){const s=this.sc();if((s['h'+n]||0)>=100)return false;s['h'+n]=100;try{localStorage.setItem('scores',JSON.stringify(s))}catch(e){}return true},
@@ -553,6 +582,8 @@ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const chosung=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
 const TYPE_LABEL={choice:'4지선다',ox:'O/X',short:'단답형',blank:'빈칸 채우기'};
 const qHTML=q=>q.type==='blank'?esc(q.q).replace(/_{2,}/,'<span class="blank">　？　</span>'):esc(q.q);
+// Infinite Flame용: 문장 끝(. ? !)에서 줄을 바꿔 읽기 편하게
+const spHTML=q=>qHTML(q).replace(/([.?!](?:&quot;|&#39;|["”'’])?)\s+(?=\S)/g,'$1<br>');
 
 function renderParty(){
   $('#party').innerHTML=PARTY.map(m=>`<div class="pm ${state.alive[m.id]?'':'dead'}" id="pm-${m.id}"><div class="pf" style="background-image:url(${m.face})"></div><div class="nm">${m.name}</div><div class="hp"><i style="width:100%"></i></div><div class="stamp">마녀 판결</div></div>`).join('');
@@ -784,10 +815,10 @@ async function speedGame(mode='ep'){
   hud.add('spLee',$('#spFlame'),2.4,{seed:3});
   const box=$('#spQ'),inp=$('#spIn'),opt=$('#spOpt');
   const hpSum=()=>HP_MEMBERS.reduce((a,id)=>a+hp[id],0);
-  const upd=()=>{$('#spQT').style.transform=`scaleX(${Math.max(0,S.qLeft/S.qMax)})`;$('#spScore').textContent=S.score.toLocaleString()+'점';$('#spCombo').textContent=S.combo>1?S.combo+' 콤보':'';$('#spSec').textContent=S.n+'문제 · '+Math.max(0,Math.ceil(S.qLeft))+'초';
+  const upd=()=>{$('#spQT').style.transform=`scaleX(${Math.max(0,S.qLeft/S.qMax)})`;$('#spScore').textContent=S.score.toLocaleString()+'점';$('#spCombo').textContent=S.combo>1?S.combo+' 콤보':'';$('#spSec').textContent=S.n+'번째 문제';const _sl=Math.max(0,Math.ceil(S.qLeft));$('#spDone').textContent=Math.max(0,S.n-1);$('#spRem').textContent=pool.length;$('#spTot').textContent='/ '+all.length;$('#spSecs').textContent=_sl;$('#spSecs').classList.toggle('low',_sl<=3);$('#spLast').style.display=pool.length===0&&S.q?'block':'none';
     $('#spHpNum').textContent=`${hpSum()} / ${HP_EACH*HP_MEMBERS.length}`;HP_MEMBERS.forEach(id=>{const e=$('#hp-'+id);e.querySelector('i').style.transform=`scaleX(${hp[id]/HP_EACH})`;e.classList.toggle('down',hp[id]<=0)})};
   const next=()=>{if(!pool.length)pool=shuffle([...all]);S.q=pool.shift();S.qMax=S.qLeft=qTime(S.n,mode)+(S.q.type==='choice'?2:0);S.n++;
-    box.innerHTML=(mode==='inf'?`<small style="display:block;font-size:12px;color:#7a3cff">${S.q._ep}화</small>`:'')+qHTML(S.q);box.animate([{transform:'scale(1.25)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:180});
+    box.innerHTML=(mode==='inf'?`<small style="display:block;font-size:12px;color:#7a3cff">${S.q._ep}화</small>`:'')+spHTML(S.q);box.animate([{transform:'scale(1.25)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:180});
     if(S.q.type==='ox'||S.q.type==='choice'){inp.parentElement.classList.add('hide');opt.classList.remove('hide');
       if(S.q.type==='ox'){opt.classList.remove('four');opt.innerHTML='<button data-v="0">O</button><button data-v="1">X</button>'}
       else{opt.classList.add('four');opt.innerHTML=S.q.o.map((o,i)=>`<button data-v="${i}"><b>${i+1}</b>${esc(o)}</button>`).join('')}
@@ -880,12 +911,12 @@ let DATA,DEATH_ORDER;
 const POSSESS_IMGS=['assets/gen/possess_cs1.jpg','assets/gen/possess_cs2.jpg','assets/gen/possess_cs3.jpg','assets/gen/possess_cs4.jpg'],LEAVE_IMG='assets/gen/possess_leave1.jpg';
 renderParty();setAnger(100);requestAnimationFrame(loop);
 shot('low',.01);
-window.__state=state;window.__bgm=BGM;window.__shot=shot;window.__cuts=CUTS;window.__cutIn=cutIn;window.__cs=(...a)=>cutscene(...a);
+window.__state=state;window.__save=Save;window.__site=SITE;window.__bgm=BGM;window.__shot=shot;window.__cuts=CUTS;window.__cutIn=cutIn;window.__cs=(...a)=>cutscene(...a);
 (async()=>{
   DATA=await fetch('data/episodes.json').then(r=>r.json());DEATH_ORDER=DATA.deathOrder;
   const isInf=/^#inf/.test(location.hash);
   const n=Math.min(6,Math.max(1,parseInt((location.hash.match(/ep(\d)/)||[])[1])||1));
-  state.ep=DATA.episodes[n-1];SITE.sync();
+  state.ep=DATA.episodes[n-1];SITE.sync();SITE.push(true);
   const rounds=e=>e.enemies.filter((_,i)=>Save.cleared(`ep${e.ep}-r${i+1}`)).length;
   $('#epNav').innerHTML=DATA.episodes.map(e=>`<a href="#ep${e.ep}" class="${!isInf&&e.ep===n?'on':''} ${rounds(e)===e.enemies.length?'done':''}">${e.ep}화${rounds(e)===e.enemies.length?' ✓':SITE.lock(e.ep)?' 🔒':''}</a>`).join('')+`<a href="#inf" class="inf ${isInf?'on':''}">7. Final Infinite Flame${SITE.on&&!SITE.passed(6)?' 🔒':''}</a>`;
   const best=k=>((Save.d.flame||{})[k]||{}).best||0;
