@@ -772,7 +772,7 @@ async function speedGame(mode='ep'){
   let pool=shuffle([...all]);
   const hp={};HP_MEMBERS.forEach(id=>hp[id]=HP_EACH);
   const S={score:0,combo:0,best:0,ok:0,n:0,miss:[],q:null,qLeft:9,qMax:9,busy:false,quit:false,hp,mode};window.__speed=S;
-  $('#spTitle').textContent=mode==='inf'?'INFINITE FLAME · 1~6화 전체':`INFINITE FLAME · ${state.ep.ep}화`;
+  $('#spTitle').textContent=mode==='inf'?'FINAL INFINITE FLAME · 1~6화 전체':`INFINITE FLAME · ${state.ep.ep}화`;
   $('#spHpBar').innerHTML=HP_MEMBERS.map(id=>`<div class="hpSeg" id="hp-${id}"><i style="background:linear-gradient(90deg,${FLAME_STAGES[MEMBER_STAGE[id]].out},${FLAME_STAGES[MEMBER_STAGE[id]].mid})"></i><u style="background-image:url(assets/face_${id}.jpg)"></u><span>${NAMES[id]}</span></div>`).join('');
   hud.add('spLee',$('#spFlame'),2.4,{seed:3});
   const box=$('#spQ'),inp=$('#spIn'),opt=$('#spOpt');
@@ -804,8 +804,8 @@ async function speedGame(mode='ep'){
   // 컨셉 안내 멘트: 크게 2초 동안 보여 주고 사라진 뒤 카운트다운
   {const b=document.createElement('div');b.style.cssText="position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;padding:0 5vw;pointer-events:none;background:radial-gradient(circle,rgba(40,10,80,.55),rgba(10,4,24,.8));font-family:'Black Han Sans';line-height:1.25;color:#fff;font-size:clamp(26px,6.2vw,82px);-webkit-text-stroke:3px #1a0f2e;paint-order:stroke fill;text-shadow:0 0 28px #9b5cff,6px 6px 0 #1a0f2e;word-break:keep-all";
     b.innerHTML='돌연 이성호의 영이 이성하의 몸 속에 들어갔다!!<br><span style="color:#d9b8ff">이방인 선지자 출현!?</span>';sp.appendChild(b);SFX.big();flash(.7,300);
-    b.animate([{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'scale(1)',offset:.12},{opacity:1,transform:'scale(1.03)',offset:.88},{opacity:0,transform:'scale(1.08)'}],{duration:2000,easing:'ease-out'});
-    await sleep(2000);b.remove()}
+    b.animate([{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'scale(1)',offset:.12},{opacity:1,transform:'scale(1.03)',offset:.88},{opacity:0,transform:'scale(1.08)'}],{duration:3000,easing:'ease-out'});
+    await sleep(3000);b.remove()}
   for(const t of ['3','2','1','시작!']){$('#spQ').textContent=t;SFX.ok();await sleep(650)}
   next();let last=performance.now();
   await new Promise(res=>{const tick=()=>{const now=performance.now(),dt=(now-last)/1000;last=now;
@@ -825,14 +825,14 @@ function flameResult(S,rank,rec,failed){
   const miss=[...new Map(S.miss.map(q=>[q.q,q])).values()].slice(0,6);
   const inf=S.mode==='inf',story=!inf&&!state.flameOnly;
   const again=inf?'#inf':`#ep${state.ep.ep}-speed`;
-  o.innerHTML=`<div class="card wide"><div style="font-size:13px;letter-spacing:.2em;color:#7a1616;font-weight:700">${story?`${state.ep.ep}화 클리어 · 마을의 원한이 풀렸다`:inf?'INFINITE FLAME · 1~6화 전체':`INFINITE FLAME · ${state.ep.ep}화`}</div>
+  o.innerHTML=`<div class="card wide"><div style="font-size:13px;letter-spacing:.2em;color:#7a1616;font-weight:700">${story?`${state.ep.ep}화 클리어 · 마을의 원한이 풀렸다`:inf?'FINAL INFINITE FLAME · 1~6화 전체':`INFINITE FLAME · ${state.ep.ep}화`}</div>
   <h1>${failed?'팀이 쓰러졌다':'스스로 멈춤'} · 등급 <span class="rank r${rank}">${rank}</span></h1>
   <p>${S.ok}/${S.n} 정답 · 최고 ${S.best}콤보 · <b>+${S.score.toLocaleString()}점</b> (최고 기록 ${rec.best.toLocaleString()}점, ${rec.plays}번째 도전)<br>
   ${story?`본 전투 ${state.correct}/${state.asked} 정답 · 남은 동료 ${4-state.deaths}명<br>`:''}총점 <b>${Save.total.toLocaleString()}점</b></p>
   ${miss.length?`<div class="miss"><b>다시 볼 문제</b>${miss.map(q=>`<div>${esc(q.q.replace(/_{2,}/,'○○'))} <i>→ ${esc(q.type==='ox'||q.type==='choice'?q.o[q.a]:q.ans[0])}</i></div>`).join('')}</div>`:''}
   ${story?`<p style="font-size:13px;opacity:.75">여기에 귀환 영상(10초)이 들어가 고려신학대학원 강의실로 돌아옵니다.<br>시험 예제: ${esc(state.ep.exam)}</p>`:''}
   ${story&&SITE.on&&SITE.passed(state.ep.ep)?`<p style="margin:8px 0"><a class="btn" href="../#${state.ep.ep<6?'h'+(state.ep.ep+1):'work4'}" style="background:#1f6b2e;color:#fff">${state.ep.ep<6?`🔓 ${state.ep.ep+1}화 만화 보러 가기`:'만화 목록으로'}</a></p>`:''}
-  <a class="btn" href="${again}" onclick="if(location.hash===this.getAttribute('href'))location.reload()">Infinite Flame 다시</a> <button class="btn" onclick="location.hash='${inf?'#ep1':'#ep'+state.ep.ep}';location.reload()">${inf?'1화로':'처음부터'}</button></div>`;
+  <a class="btn" href="${again}" onclick="if(location.hash===this.getAttribute('href'))location.reload()">${inf?'Final ':''}Infinite Flame 다시</a> <button class="btn" onclick="location.hash='${inf?'#ep1':'#ep'+state.ep.ep}';location.reload()">${inf?'1화로':'처음부터'}</button></div>`;
   document.body.appendChild(o);o.animate([{opacity:0,transform:'scale(1.1)'},{opacity:1,transform:'none'}],{duration:400});
 }
 function askExit(){if($('#exitAsk'))return;const o=document.createElement('div');o.id='exitAsk';o.className='ov';o.style.zIndex=120;
@@ -880,15 +880,15 @@ window.__state=state;window.__bgm=BGM;window.__shot=shot;window.__cuts=CUTS;wind
   const n=Math.min(6,Math.max(1,parseInt((location.hash.match(/ep(\d)/)||[])[1])||1));
   state.ep=DATA.episodes[n-1];SITE.sync();
   const rounds=e=>e.enemies.filter((_,i)=>Save.cleared(`ep${e.ep}-r${i+1}`)).length;
-  $('#epNav').innerHTML=DATA.episodes.map(e=>`<a href="#ep${e.ep}" class="${!isInf&&e.ep===n?'on':''} ${rounds(e)===e.enemies.length?'done':''}">${e.ep}화${rounds(e)===e.enemies.length?' ✓':SITE.lock(e.ep)?' 🔒':''}</a>`).join('')+`<a href="#inf" class="inf ${isInf?'on':''}">7. Infinite Flame</a>`;
+  $('#epNav').innerHTML=DATA.episodes.map(e=>`<a href="#ep${e.ep}" class="${!isInf&&e.ep===n?'on':''} ${rounds(e)===e.enemies.length?'done':''}">${e.ep}화${rounds(e)===e.enemies.length?' ✓':SITE.lock(e.ep)?' 🔒':''}</a>`).join('')+`<a href="#inf" class="inf ${isInf?'on':''}">7. Final Infinite Flame${SITE.on&&!SITE.passed(6)?' 🔒':''}</a>`;
   const best=k=>((Save.d.flame||{})[k]||{}).best||0;
   if(isInf){
-    $('#stTitle').textContent='Infinite Flame';
+    $('#stTitle').textContent='Final Infinite Flame';
     $('#stPlace').textContent='이성호 교수의 영이 빙의한 이성하 · 1~6화 전체 무작위';
     $('#stDesc').innerHTML=`정반석·은금성·한서연의 합산 체력 300. 틀리거나 시간이 지나면 50씩 깎이고, 0이 되면 끝.<br>문제당 ${PTS.inf.base}점 + 연속 정답 보너스(+${PTS.inf.combo}씩, 최대 +${PTS.inf.comboMax}) + 남은 시간 보너스.`;
     $('#stExam').textContent='횟수 제한 없음 · 점수는 정답마다 바로 쌓임';
     $('#stScore').innerHTML=`총점 <b>${Save.total.toLocaleString()}</b> · 최고 기록 <b>${best('inf').toLocaleString()}</b>`;
-    $('#startBtn').textContent='Infinite Flame 시작';$('#flameBtn').remove();
+    $('#startBtn').textContent='Final Infinite Flame 시작';$('#flameBtn').remove();
   }else{
     $('#stTitle').textContent=`${state.ep.ep}화. ${state.ep.title}`;
     $('#stPlace').textContent=state.ep.place;
@@ -900,7 +900,7 @@ window.__state=state;window.__bgm=BGM;window.__shot=shot;window.__cuts=CUTS;wind
   document.addEventListener('pointerdown',()=>{if($('#start')){au();loadFx();BGM.play('menu',.35)}},{once:true});
   if(/^#sfx/.test(location.hash)){$('#start').remove();sfxLab();return}
   if(SITE.on)document.querySelector('#start .card div').textContent='현대교회사 RPG';
-  const LK=isInf?null:SITE.lock(n);
+  const LK=isInf?(SITE.on&&!SITE.passed(6)?{msg:'1~6화 퀴즈를 모두 통과해야 Final Infinite Flame이 열려요. (먼저 6화 퀴즈를 통과하세요)',href:'#ep6',label:'6화 퀴즈 하러 가기'}:null):SITE.lock(n);
   if(LK){$('#stScore').insertAdjacentHTML('beforeend',`<br><b style="color:#7a1616">🔒 ${LK.msg}</b>`);const fb0=$('#flameBtn');fb0&&fb0.remove();
     const sb=$('#startBtn');sb.textContent='🔒 잠김';sb.disabled=true;sb.insertAdjacentHTML('afterend',` <a class="btn" href="${LK.href}" ${LK.href.startsWith('#')?'onclick="setTimeout(()=>location.reload())"':''}>${LK.label}</a>`)}
   else $('#startBtn').disabled=false;
