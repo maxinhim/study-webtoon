@@ -1,6 +1,7 @@
 // 화별 점수 · 해금 진행도 · 로그인
 const PASS = 95;
-const LV = n => 'LV.' + String(n).padStart(2,'0');   // 레벨 표기: LV.00
+const PT_PER_LV = 10;   // 선지서 레벨 1 = 10점
+const LV = n => (n*PT_PER_LV).toLocaleString() + '점';   // 레벨 값을 점수로 표기
 const ALL_KEYS = [...EPISODES.map((_,i)=>'r'+(i+1)), ...CHURCH.map((_,i)=>'c'+(i+1)), ...SEOJI.map((_,i)=>'s'+(i+1))];
 const Score = {
   data: load('scores') || {},
@@ -12,11 +13,8 @@ const Score = {
     return {prev, now: Score.pct(), newly: !was && Score.ok(k)}; }
 };
 
-// 총점: scores 의 ep='pt' 에 누적(줄지 않음). 선지서 레벨 1 = 500점.
-// 아직 pt 가 없으면 지금까지 오른 레벨을 점수로 옮겨서 시작
-const PT_PER_LV = 500;
-Score.pts = () => Math.max(Score.get('pt')||0, (Score.get('lv')||0)*PT_PER_LV);
-Score.addPts = n => Score.set('pt', Score.pts() + n);
+// 총점 = 선지서 레벨 × 10점 (scores 의 ep='lv' 하나만 저장하고 점수는 거기서 계산)
+Score.pts = () => (Score.get('lv')||0) * PT_PER_LV;
 
 const heartBar = pct => `<div class="hgauge"><div class="hg-fill" style="width:${pct*100}%"></div><span class="hg-heart">❤</span><b class="hg-num">${Math.round(pct*100)}%</b></div>`;
 
