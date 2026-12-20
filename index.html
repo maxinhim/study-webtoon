@@ -207,7 +207,7 @@ h2.sec{font-size:21px;margin:36px 0 16px}
 
 <main id="portal">
   <div class="w top"><span><b>웹툰</b> 81th종말</span><span id="authbox"></span></div>
-  <nav class="menu"><div class="w"><a class="on" href="#">홈</a><a href="#work">계시록</a><a href="#work2">교회론·종말론</a><a href="#work3">선지서</a><a href="#work4">현대교회사</a><a data-fake>컷츠</a><a data-fake>베스트도전</a><a data-fake>도전만화</a><a data-fake>마이페이지</a></div></nav>
+  <nav class="menu"><div class="w"><a class="on" href="#">홈</a><a href="#work">계시록</a><a href="#work2">교회론·종말론</a><a href="#work3">선지서</a><a href="#work4">현대교회사</a><a href="#work5">예배학</a><a data-fake>컷츠</a><a data-fake>베스트도전</a><a data-fake>도전만화</a><a data-fake>마이페이지</a></div></nav>
   <div class="w">
     <h2 class="sec">목요웹툰</h2>
     <div class="grid" id="thu"></div>
@@ -316,6 +316,18 @@ const HYUNDAE = [
   {title:'미국 장로교회가 넷으로 쪼개진 이유', pages:15},
   {title:'믿음의 기준을 건 마지막 고백', pages:15}
 ];
+const WORSHIP = [
+  {title:'뜻밖의 행운', pages:15},
+  {no:'2', title:'중세의 안개를 뚫고, 루터·츠빙글리·부처의 성례 개혁 (해외 탐방 ①)', pages:13},
+  {no:'3', title:'칼빈의 제네바 예배와 계속되는 개혁 (해외 탐방 ②)', pages:5},
+  {no:'3.5', title:'바닷바람과 조카의 합류, 그리고 달밤의 위로', pages:15},
+  {no:'4', title:'나이로비 선언문 — 4가지 문화의 춤 (해외 탐방 ③)', pages:13},
+  {no:'5', title:'예배학 지도 그리기 — 세대 통합과 예배 기획의 원리 (해외 탐방 ④)', pages:12},
+  {no:'5.5', title:'나이로비 야시장의 인간 트리와 반전의 루돌프', pages:16},
+  {no:'5.8', title:'나이로비 사파리 대소동과 두근두근 썸 주의보!', pages:15},
+  {no:'6', title:'기말고사 실전 리허설 — 귀국 전 수줍은 고백과 세 절기 예배 기획', pages:15},
+  {no:'7', title:'만점의 시험지, 그리고 졸업식 경고 (최종화)', pages:16}
+];
 const SERIES = {
   rev:{sk:'r', qh:'', eps:EPISODES, img:'ep', key:n=>n, hash:n=>'#'+n, work:'#work', title:'계시록 기말고사 만화', cover:'images/covers/c00.png',
        desc:'요한계시록의 다섯 환상, 어떻게 논리적으로 설명할까?<br>신학생 은금성이 선배·동기들과 함께 푸는 요한계시록 기말고사.', other:['#work2','교회론·종말론 만화 보기']},
@@ -324,14 +336,17 @@ const SERIES = {
   seoji:{sk:'s', qh:'s', eps:SEOJI, img:'s', key:n=>'s'+n, hash:n=>'#s'+n, work:'#work3', title:'선지서 기말고사 대비 만화', cover:'images/covers/s3.jpg',
        desc:'이사야부터 요엘까지, 선지서 기말고사 핵심 23문제!<br>은금성의 스타일 변신과 한서연 선배를 둘러싼 정반석과의 라이벌전.', other:['#work2','교회론·종말론 만화 보기']},
   hyundae:{sk:'h', qh:'h', eps:HYUNDAE, img:'h', key:n=>'h'+n, hash:n=>'#h'+n, work:'#work4', title:'현대교회사 만화', cover:'images/covers/h4.jpg', rpg:true, ongoing:true,
-       desc:'에드워즈의 성찬 논쟁부터 통나무 대학과 대각성까지!<br>지난 시즌의 여운을 안고 시작하는 현대교회사 기말고사 대비 만화.', other:[null,'최신화 보기']}
+       desc:'에드워즈의 성찬 논쟁부터 통나무 대학과 대각성까지!<br>지난 시즌의 여운을 안고 시작하는 현대교회사 기말고사 대비 만화.', other:[null,'최신화 보기']},
+  worship:{sk:'w', qh:'w', eps:WORSHIP, img:'w', key:n=>'w'+n, hash:n=>'#w'+n, work:'#work5', title:'예배학 만화', cover:'images/covers/w5.jpg', noquiz:true,
+       desc:'루터·츠빙글리·칼빈의 예배 개혁부터 나이로비 선언문까지!<br>해외 탐방으로 배우는 예배학 기말고사 대비 만화.', other:['#work4','현대교회사 만화 보기']}
 };
 const $ = id => document.getElementById(id);
 // 순서 해금: 1화는 항상, n화는 (n-1)화 퀴즈를 통과해야 전체 열람
 const skey = (se,n) => se.sk+n;
 const canView = (se,n) => n<=1 || se.noquiz || Score.ok(skey(se,n-1));
 const src = (se,ep,p) => `images/${se.img}${ep}_${String(p).padStart(2,'0')}.jpg`;
-const name = (se,i) => `${i+1}화. ${se.eps[i].title}`;
+const lab = (se,i) => se.eps[i].no || i+1;
+const name = (se,i) => `${lab(se,i)}화. ${se.eps[i].title}`;
 
 function showWork(se){
   $('wcover').src = se.cover;
@@ -364,7 +379,7 @@ const F = [
 ];
 const cover = (f,extra='') => `<div class="cover" style="background:linear-gradient(160deg,${f[3]},#111)"><i>${f[2]}</i><img class="art" src="images/covers/c${String(F.indexOf(f)+1).padStart(2,'0')}.png" alt="" onerror="this.remove()">${extra}</div>`;
 const card = (f,num) => `<div class="card" data-fake>${cover(f,`<strong>${f[0]}</strong>`+(num?`<em>${num}</em>`:''))}<div class="title"><span class="up">UP</span>${f[0]}</div><div class="sub">${f[1]}</div></div>`;
-$('thu').innerHTML = `<a class="card" href="#work4"><div class="cover" style="background-image:url(images/covers/h4.jpg)"><b class="ssn">시즌 4.</b><span></span><strong>현대교회사<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 4.</b> 현대교회사 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work3"><div class="cover" style="background-image:url(images/covers/s3.jpg)"><b class="ssn">시즌 3.</b><span></span><strong>선지서<br>기말고사 대비</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 3.</b> 선지서 기말고사 대비 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><b class="ssn">시즌 1.</b><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 1.</b> 교회론·종말론 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><b class="ssn">시즌 2.</b><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 2.</b> 계시록 기말고사 만화</div><div class="sub">아나겸</div></a>` + F.slice(0,1).map(f=>card(f)).join('');
+$('thu').innerHTML = `<a class="card" href="#work5"><div class="cover" style="background-image:url(images/covers/w5.jpg)"><b class="ssn">시즌 5.</b><span></span><strong>예배학<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 5.</b> 예배학 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work4"><div class="cover" style="background-image:url(images/covers/h4.jpg)"><b class="ssn">시즌 4.</b><span></span><strong>현대교회사<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 4.</b> 현대교회사 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work3"><div class="cover" style="background-image:url(images/covers/s3.jpg)"><b class="ssn">시즌 3.</b><span></span><strong>선지서<br>기말고사 대비</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 3.</b> 선지서 기말고사 대비 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work2"><div class="cover" style="background-image:url(images/covers/ch.jpg)"><b class="ssn">시즌 1.</b><span></span><strong>교회론·종말론<br>만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 1.</b> 교회론·종말론 만화</div><div class="sub">아나겸</div></a>` + `<a class="card" href="#work"><div class="cover" style="background-image:url(images/covers/c00.png),url(images/ep1_04.jpg)"><b class="ssn">시즌 2.</b><span></span><strong>계시록<br>기말고사 만화</strong></div><div class="title"><span class="up">UP</span><b class="sn">시즌 2.</b> 계시록 기말고사 만화</div><div class="sub">아나겸</div></a>` + F.slice(0,0).map(f=>card(f)).join('');
 $('hot').innerHTML = F.slice(4,9).map((f,i)=>card(f,i+1)).join('');
 $('fresh').innerHTML = F.slice(9).map(f=>`<div class="card" data-fake>${cover(f)}<div class="title">${f[0]}</div><div class="sub">${f[1]}</div><div class="sub">${f[4]}</div></div>`).join('');
 $('ranks').innerHTML = [7,8,0,5,6].map((k,i)=>`<div class="rank" data-fake>${cover(F[k])}<b>${i+1}</b><div><div class="title">${F[k][0]}</div><div class="sub">${F[k][1]}</div></div></div>`).join('');
@@ -391,12 +406,12 @@ function watch(el, fn){
 }
 
 function render(){
-  const m = /^#([csh]?)(\d+)$/.exec(location.hash);
-  const p = m ? m[1] : {'#work2':'c','#work3':'s','#work4':'h'}[location.hash] || '';
-  const se = p==='c' ? SERIES.church : p==='s' ? SERIES.seoji : p==='h' ? SERIES.hyundae : SERIES.rev;
+  const m = /^#([cshw]?)(\d+)$/.exec(location.hash);
+  const p = m ? m[1] : {'#work2':'c','#work3':'s','#work4':'h','#work5':'w'}[location.hash] || '';
+  const se = p==='c' ? SERIES.church : p==='s' ? SERIES.seoji : p==='h' ? SERIES.hyundae : p==='w' ? SERIES.worship : SERIES.rev;
   const n = m ? Number(m[2]) : 0;
   const e = se.eps[n-1];
-  const work = /^#work[234]?$/.test(location.hash);
+  const work = /^#work[2345]?$/.test(location.hash);
   const quiz = /^#quiz([cs]?\d*)$/.test(location.hash);
   document.querySelectorAll('.au-modal.gate').forEach(x=>x.remove());
   $('glock').style.display = 'none';
@@ -417,7 +432,7 @@ function render(){
   if(quiz) showQuiz();
   if(work) showWork(se);
   if(!e) return;
-  $('vtitle').innerHTML = `<b class="vn">${n}화</b><span class="vt"></span>`; $('vtitle').querySelector('.vt').textContent = e.title;
+  $('vtitle').innerHTML = `<b class="vn">${lab(se,n-1)}화</b><span class="vt"></span>`; $('vtitle').querySelector('.vt').textContent = e.title;
   $('vlist').href = se.work; $('vseries').href = se.work; $('vseries').textContent = se.title;
   for(const [id,t] of [['prev',n-1],['next',n+1]]){
     const a = $(id), ok = t>=1 && t<=se.eps.length;
@@ -435,7 +450,7 @@ function render(){
     return;
   }
   $('content').innerHTML = `<div class="pages">${Array.from({length:e.pages},(_,i)=>`<img src="${src(se,n,i+1)}" width="1080" height="1920" alt="${n}화 ${i+1}쪽" ${i>1?'loading="lazy"':''}>`).join('')}</div>
-    <div class="end"><p>${n}화 끝</p><a class="btn" href="${n<se.eps.length?se.hash(n+1):se.work}">${n<se.eps.length?'다음화 보기':'목록으로'}</a></div>`;
+    <div class="end"><p>${lab(se,n-1)}화 끝</p><a class="btn" href="${n<se.eps.length?se.hash(n+1):se.work}">${n<se.eps.length?'다음화 보기':'목록으로'}</a></div>`;
   const end = $('content').querySelector('.end');
   if(se.rpg) end.insertAdjacentHTML('beforeend',` <a class="btn" href="rpg/#ep${n}">${n}화 RPG 퀴즈 풀기</a>`);
   if(!se.noquiz&&!se.rpg) end.insertAdjacentHTML('beforeend',` <a class="btn" href="#quiz${se.qh}${n}">${n}화 ${se===SERIES.seoji?'배틀 퀴즈':'해금 퀴즈'} 풀기</a>`);
